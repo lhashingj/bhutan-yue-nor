@@ -2,8 +2,9 @@
 
 import { useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
-import { Expand, X } from "lucide-react";
+import { Expand, Images, X } from "lucide-react";
 
 type GalleryItem = {
   src: string;
@@ -89,6 +90,16 @@ export default function Gallery() {
             Dzongs, monasteries, festivals, and the landscapes Tshewang shares with every traveler.
           </p>
         </motion.div>
+
+        <div className="mt-8 flex justify-center">
+          <Link
+            href="/gallery"
+            className="inline-flex items-center gap-2 rounded-full border border-gold-400/40 bg-gold-400/10 px-6 py-3 text-sm font-semibold text-gold-300 transition-colors hover:bg-gold-400/20"
+          >
+            <Images size={17} />
+            View Full Gallery
+          </Link>
+        </div>
 
         <div className="mt-16 grid auto-rows-[180px] grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
           {GALLERY.map((item, index) => (

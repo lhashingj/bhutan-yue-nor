@@ -19,8 +19,9 @@ export const LICENSE = {
 };
 
 export const NAV_LINKS = [
-  { label: "About Tshewang", href: "#about" },
-  { label: "Guiding Services", href: "#services" },
-  { label: "License & Credentials", href: "#credentials" },
-  { label: "Contact", href: "#contact" },
+  { label: "About Tshewang", href: "/#about" },
+  { label: "Guiding Services", href: "/#services" },
+  { label: "License & Credentials", href: "/#credentials" },
+  { label: "Gallery", href: "/gallery" },
+  { label: "Contact", href: "/#contact" },
 ];

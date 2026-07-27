@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { MessageCircle, Mail, MapPin, Send } from "lucide-react";
+import { MessageCircle, Mail, MapPin, Send, Loader2, CheckCircle2, AlertCircle } from "lucide-react";
 import { CONTACT, WHATSAPP_BASE_URL } from "@/lib/constants";
 
 const DETAILS = [
@@ -26,6 +26,8 @@ const DETAILS = [
   },
 ];
 
+type Status = "idle" | "sending" | "success" | "error";
+
 export default function Contact() {
   const [form, setForm] = useState({
     name: "",
@@ -35,14 +37,44 @@ export default function Contact() {
     interests: "",
     message: "",
   });
+  const [status, setStatus] = useState<Status>("idle");
 
   const handleChange =
     (field: keyof typeof form) =>
     (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
       setForm((prev) => ({ ...prev, [field]: e.target.value }));
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setStatus("sending");
+
+    try {
+      const res = await fetch(`https://formsubmit.co/ajax/${CONTACT.email}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({
+          _subject: `New Bhutan trip inquiry from ${form.name || "website visitor"}`,
+          _template: "table",
+          _captcha: "false",
+          Name: form.name,
+          Email: form.email,
+          "Preferred Travel Dates": form.dates || "—",
+          "Group Size": form.groupSize || "—",
+          "Special Interests": form.interests || "—",
+          Message: form.message || "—",
+        }),
+      });
+
+      if (!res.ok) throw new Error("Request failed");
+
+      setStatus("success");
+      setForm({ name: "", email: "", dates: "", groupSize: "", interests: "", message: "" });
+    } catch {
+      setStatus("error");
+    }
+  };
+
+  const handleWhatsAppFallback = () => {
     const lines = [
       "Hello Tshewang, I would like to plan a trip to Bhutan.",
       "",
@@ -197,13 +229,42 @@ export default function Contact() {
               </Field>
             </div>
 
-            <button
-              type="submit"
-              className="mt-7 inline-flex w-full items-center justify-center gap-2 rounded-full bg-navy-950 px-7 py-3.5 text-sm font-semibold text-cream-50 transition-transform hover:scale-[1.01] hover:bg-navy-900 sm:w-auto"
-            >
-              <Send size={17} />
-              Send Inquiry via WhatsApp
-            </button>
+            <div className="mt-7 flex flex-wrap items-center gap-4">
+              <button
+                type="submit"
+                disabled={status === "sending"}
+                className="inline-flex items-center justify-center gap-2 rounded-full bg-navy-950 px-7 py-3.5 text-sm font-semibold text-cream-50 transition-transform hover:scale-[1.01] hover:bg-navy-900 disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                {status === "sending" ? (
+                  <Loader2 size={17} className="animate-spin" />
+                ) : (
+                  <Send size={17} />
+                )}
+                {status === "sending" ? "Sending…" : "Send Inquiry by Email"}
+              </button>
+
+              <button
+                type="button"
+                onClick={handleWhatsAppFallback}
+                className="inline-flex items-center justify-center gap-2 rounded-full border border-navy-900/15 px-6 py-3.5 text-sm font-semibold text-navy-950 transition-colors hover:bg-navy-950/5"
+              >
+                <MessageCircle size={17} />
+                Or Send via WhatsApp
+              </button>
+            </div>
+
+            {status === "success" && (
+              <p className="mt-4 flex items-center gap-2 text-sm font-medium text-green-700">
+                <CheckCircle2 size={16} />
+                Thank you — your inquiry has been emailed to Tshewang at {CONTACT.email}.
+              </p>
+            )}
+            {status === "error" && (
+              <p className="mt-4 flex items-center gap-2 text-sm font-medium text-red-700">
+                <AlertCircle size={16} />
+                Something went wrong sending the email. Please try WhatsApp instead.
+              </p>
+            )}
           </motion.form>
         </div>
       </div>
