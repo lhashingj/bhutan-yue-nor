@@ -23,5 +23,6 @@ export const NAV_LINKS = [
   { label: "Guiding Services", href: "/#services" },
   { label: "License & Credentials", href: "/#credentials" },
   { label: "Gallery", href: "/gallery" },
+  { label: "Festival Calendar", href: "/festival-calendar" },
   { label: "Contact", href: "/#contact" },
 ];

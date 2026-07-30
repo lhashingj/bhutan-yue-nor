@@ -48,12 +48,12 @@ export default function Header() {
           </span>
         </Link>
 
-        <nav className="hidden items-center gap-8 lg:flex">
+        <nav className="hidden items-center gap-5 xl:flex">
           {NAV_LINKS.map((link) => (
             <a
               key={link.href}
               href={link.href}
-              className="text-sm font-medium text-cream-100/90 transition-colors hover:text-gold-300"
+              className="whitespace-nowrap text-sm font-medium text-cream-100/90 transition-colors hover:text-gold-300"
             >
               {link.label}
             </a>
@@ -74,7 +74,7 @@ export default function Header() {
         <button
           type="button"
           onClick={() => setOpen((v) => !v)}
-          className="inline-flex h-10 w-10 items-center justify-center rounded-full text-cream-50 lg:hidden"
+          className="inline-flex h-10 w-10 items-center justify-center rounded-full text-cream-50 xl:hidden"
           aria-label="Toggle menu"
         >
           {open ? <X size={24} /> : <Menu size={24} />}
@@ -88,7 +88,7 @@ export default function Header() {
             animate={{ height: "auto", opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
             transition={{ duration: 0.25 }}
-            className="overflow-hidden bg-navy-950/98 backdrop-blur-sm lg:hidden"
+            className="overflow-hidden bg-navy-950/98 backdrop-blur-sm xl:hidden"
           >
             <div className="flex flex-col gap-1 px-4 pb-5 pt-2">
               {NAV_LINKS.map((link) => (
