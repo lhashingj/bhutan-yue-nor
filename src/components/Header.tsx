@@ -38,22 +38,22 @@ export default function Header() {
               priority
             />
           </span>
-          <span className="flex flex-col leading-tight">
-            <span className="font-display text-sm font-semibold tracking-wide text-cream-50 sm:text-base">
+          <span className="hidden flex-col leading-tight sm:flex">
+            <span className="font-display text-sm font-semibold tracking-wide text-cream-50 lg:text-base">
               {BRAND_NAME}
             </span>
-            <span className="text-[11px] font-medium uppercase tracking-[0.16em] text-gold-300 sm:text-xs">
+            <span className="text-[11px] font-medium uppercase tracking-[0.16em] text-gold-300 lg:text-xs">
               {TAGLINE}
             </span>
           </span>
         </Link>
 
-        <nav className="hidden items-center gap-5 xl:flex">
+        <nav className="hidden items-center gap-4 lg:flex xl:gap-6">
           {NAV_LINKS.map((link) => (
             <a
               key={link.href}
               href={link.href}
-              className="whitespace-nowrap text-sm font-medium text-cream-100/90 transition-colors hover:text-gold-300"
+              className="whitespace-nowrap text-[13px] font-medium text-cream-100/90 transition-colors hover:text-gold-300 xl:text-sm"
             >
               {link.label}
             </a>
@@ -65,7 +65,7 @@ export default function Header() {
             href={WHATSAPP_INQUIRY_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 rounded-full bg-gold-500 px-5 py-2.5 text-sm font-semibold text-navy-950 shadow-md shadow-gold-900/20 transition-transform hover:scale-105 hover:bg-gold-400"
+            className="inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-gold-500 px-4 py-2.5 text-sm font-semibold text-navy-950 shadow-md shadow-gold-900/20 transition-transform hover:scale-105 hover:bg-gold-400 xl:px-5"
           >
             Hire Tshewang
           </a>
@@ -74,7 +74,7 @@ export default function Header() {
         <button
           type="button"
           onClick={() => setOpen((v) => !v)}
-          className="inline-flex h-10 w-10 items-center justify-center rounded-full text-cream-50 xl:hidden"
+          className="inline-flex h-10 w-10 items-center justify-center rounded-full text-cream-50 lg:hidden"
           aria-label="Toggle menu"
         >
           {open ? <X size={24} /> : <Menu size={24} />}
@@ -88,7 +88,7 @@ export default function Header() {
             animate={{ height: "auto", opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
             transition={{ duration: 0.25 }}
-            className="overflow-hidden bg-navy-950/98 backdrop-blur-sm xl:hidden"
+            className="overflow-hidden bg-navy-950/98 backdrop-blur-sm lg:hidden"
           >
             <div className="flex flex-col gap-1 px-4 pb-5 pt-2">
               {NAV_LINKS.map((link) => (
