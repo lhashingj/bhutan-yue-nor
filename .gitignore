@@ -42,3 +42,6 @@ next-env.d.ts
 
 # claude code local config
 .claude
+
+# Owner media kit: source files only, never commit
+/yue-nor-kit/

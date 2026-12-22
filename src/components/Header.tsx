@@ -1,119 +1,269 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Menu, X } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
-import { BRAND_NAME, NAV_LINKS, TAGLINE, WHATSAPP_INQUIRY_URL } from "@/lib/constants";
+import { usePathname } from "next/navigation";
+import { Menu, MessageCircle, X } from "lucide-react";
+import { AnimatePresence, motion, useMotionValueEvent, useScroll } from "framer-motion";
+import {
+  BRAND_SHORT,
+  CONTACT,
+  NAV_LINKS,
+  TAGLINE,
+  WHATSAPP_INQUIRY_URL,
+} from "@/lib/constants";
+import { LOGO } from "@/lib/brand";
+
+const HOME_SECTIONS = NAV_LINKS.filter((l) => l.href.startsWith("/#")).map((l) => l.section);
 
 export default function Header() {
+  const pathname = usePathname();
+  const isHome = pathname === "/";
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
+  const [activeSection, setActiveSection] = useState<string | null>(null);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const firstLinkRef = useRef<HTMLAnchorElement>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
 
+  const { scrollY } = useScroll();
+  useMotionValueEvent(scrollY, "change", (y) => setScrolled(y > 24));
+
+  // Mark the home-page section currently in the middle of the screen.
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 12);
-    onScroll();
-    window.addEventListener("scroll", onScroll);
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+    if (!isHome) return;
+    const sections = HOME_SECTIONS.map((id) => document.getElementById(id)).filter(
+      (el): el is HTMLElement => el !== null
+    );
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) setActiveSection(entry.target.id);
+        });
+      },
+      { rootMargin: "-45% 0px -50% 0px" }
+    );
+    sections.forEach((s) => observer.observe(s));
+    const hero = document.getElementById("top");
+    const heroObserver = new IntersectionObserver(
+      ([entry]) => entry.isIntersecting && setActiveSection(null),
+      { rootMargin: "-45% 0px -50% 0px" }
+    );
+    if (hero) heroObserver.observe(hero);
+    return () => {
+      observer.disconnect();
+      heroObserver.disconnect();
+    };
+  }, [isHome]);
+
+  // Full-screen menu: lock page scroll, close on Escape, keep focus inside.
+  useEffect(() => {
+    if (!open) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    firstLinkRef.current?.focus();
+    const menuButton = menuButtonRef.current;
+
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setOpen(false);
+        return;
+      }
+      if (e.key === "Tab" && dialogRef.current) {
+        const focusable = dialogRef.current.querySelectorAll<HTMLElement>("a, button");
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
+    };
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      document.removeEventListener("keydown", onKey);
+      menuButton?.focus();
+    };
+  }, [open]);
+
+  const isActive = (link: (typeof NAV_LINKS)[number]) =>
+    link.href.startsWith("/#") ? isHome && activeSection === link.section : pathname === link.href;
+
+  const solid = scrolled || open;
 
   return (
-    <header
-      className={`fixed inset-x-0 top-0 z-50 transition-all duration-300 ${
-        scrolled
-          ? "bg-navy-950/95 shadow-lg shadow-navy-950/20 backdrop-blur-sm"
-          : "bg-navy-950/40 backdrop-blur-sm"
-      }`}
-    >
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
-        <Link href="#top" className="flex items-center gap-3 shrink-0">
-          <span className="relative h-11 w-11 overflow-hidden rounded-full ring-2 ring-gold-400/70 sm:h-12 sm:w-12">
+    <>
+      <header
+        className={`on-dark fixed inset-x-0 top-0 z-50 transition-[background-color,box-shadow,backdrop-filter] duration-300 ${
+          solid
+            ? "bg-navy-950/92 shadow-lg shadow-navy-950/25 backdrop-blur-md"
+            : "bg-gradient-to-b from-navy-950/70 via-navy-950/25 to-transparent"
+        }`}
+      >
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
+          <Link
+            href="/"
+            className="flex min-h-11 shrink-0 items-center gap-3"
+            aria-label={`${BRAND_SHORT} Tours and Travel, home`}
+            onClick={() => setOpen(false)}
+          >
             <Image
-              src="/images/brand-logo.jpg"
-              alt={`${BRAND_NAME} logo`}
-              fill
-              sizes="48px"
-              className="object-cover"
-              priority
+              src={LOGO.icon}
+              alt=""
+              width={48}
+              height={48}
+              unoptimized
+              preload
+              className="h-11 w-11 shrink-0 drop-shadow-md sm:h-12 sm:w-12"
             />
-          </span>
-          <span className="hidden flex-col leading-tight sm:flex">
-            <span className="font-display text-sm font-semibold tracking-wide text-cream-50 lg:text-base">
-              {BRAND_NAME}
+            <span className="flex flex-col leading-none">
+              <span className="font-display text-xl font-semibold tracking-wide text-cream-50 sm:text-2xl">
+                {BRAND_SHORT}
+              </span>
+              <span className="mt-1 text-[10px] font-medium uppercase tracking-[0.22em] text-gold-300 sm:text-[11px]">
+                Tours and Travel
+              </span>
             </span>
-            <span className="text-[11px] font-medium uppercase tracking-[0.16em] text-gold-300 lg:text-xs">
-              {TAGLINE}
-            </span>
-          </span>
-        </Link>
+          </Link>
 
-        <nav className="hidden items-center gap-4 lg:flex xl:gap-6">
-          {NAV_LINKS.map((link) => (
-            <a
-              key={link.href}
-              href={link.href}
-              className="whitespace-nowrap text-[13px] font-medium text-cream-100/90 transition-colors hover:text-gold-300 xl:text-sm"
-            >
-              {link.label}
-            </a>
-          ))}
-        </nav>
+          <nav aria-label="Main" className="hidden items-center gap-1 lg:flex">
+            {NAV_LINKS.map((link) => {
+              const active = isActive(link);
+              return (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  aria-current={active ? (link.href.startsWith("/#") ? "location" : "page") : undefined}
+                  className={`relative rounded-full px-3 py-2 text-sm font-medium transition-colors duration-200 xl:px-4 ${
+                    active ? "text-gold-300" : "text-cream-100/90 hover:text-gold-300"
+                  }`}
+                >
+                  {link.short}
+                  {active && (
+                    <motion.span
+                      layoutId="nav-underline"
+                      className="absolute inset-x-3 -bottom-0.5 h-0.5 rounded-full bg-gold-400 xl:inset-x-4"
+                      transition={{ type: "spring", stiffness: 380, damping: 32 }}
+                    />
+                  )}
+                </Link>
+              );
+            })}
+          </nav>
 
-        <div className="hidden lg:block">
           <a
             href={WHATSAPP_INQUIRY_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-gold-500 px-4 py-2.5 text-sm font-semibold text-navy-950 shadow-md shadow-gold-900/20 transition-transform hover:scale-105 hover:bg-gold-400 xl:px-5"
+            className="hidden items-center gap-2 whitespace-nowrap rounded-full bg-gold-400 px-5 py-2.5 text-sm font-semibold text-navy-950 shadow-md transition-[transform,background-color] duration-200 hover:-translate-y-0.5 hover:bg-gold-300 lg:inline-flex"
           >
             Hire Tshewang
           </a>
-        </div>
 
-        <button
-          type="button"
-          onClick={() => setOpen((v) => !v)}
-          className="inline-flex h-10 w-10 items-center justify-center rounded-full text-cream-50 lg:hidden"
-          aria-label="Toggle menu"
-        >
-          {open ? <X size={24} /> : <Menu size={24} />}
-        </button>
-      </div>
+          <button
+            ref={menuButtonRef}
+            type="button"
+            onClick={() => setOpen(true)}
+            className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/15 text-cream-50 transition-colors hover:bg-white/10 lg:hidden"
+            aria-label="Open menu"
+            aria-expanded={open}
+            aria-controls="mobile-menu"
+          >
+            <Menu size={22} />
+          </button>
+        </div>
+      </header>
 
       <AnimatePresence>
         {open && (
           <motion.div
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: "auto", opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
+            ref={dialogRef}
+            id="mobile-menu"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Menu"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
             transition={{ duration: 0.25 }}
-            className="overflow-hidden bg-navy-950/98 backdrop-blur-sm lg:hidden"
+            className="on-dark fixed inset-0 z-[70] flex flex-col overflow-y-auto bg-navy-950 lg:hidden"
           >
-            <div className="flex flex-col gap-1 px-4 pb-5 pt-2">
-              {NAV_LINKS.map((link) => (
-                <a
-                  key={link.href}
-                  href={link.href}
-                  onClick={() => setOpen(false)}
-                  className="rounded-lg px-3 py-2.5 text-sm font-medium text-cream-100/90 transition-colors hover:bg-navy-800 hover:text-gold-300"
-                >
-                  {link.label}
-                </a>
-              ))}
+            <div className="flex items-center justify-between px-4 py-3 sm:px-6">
+              <span className="flex items-center gap-3">
+                <Image src={LOGO.icon} alt="" width={44} height={44} unoptimized className="h-11 w-11" />
+                <span className="font-display text-xl font-semibold text-cream-50">{BRAND_SHORT}</span>
+              </span>
+              <button
+                type="button"
+                onClick={() => setOpen(false)}
+                className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/15 text-cream-50 hover:bg-white/10"
+                aria-label="Close menu"
+              >
+                <X size={22} />
+              </button>
+            </div>
+
+            <nav aria-label="Main" className="flex flex-1 flex-col justify-center px-6 py-8 sm:px-10">
+              <ul className="space-y-1">
+                {NAV_LINKS.map((link, i) => {
+                  const active = isActive(link);
+                  return (
+                    <motion.li
+                      key={link.href}
+                      initial={{ opacity: 0, y: 18 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.5, delay: 0.06 + i * 0.05, ease: [0.22, 1, 0.36, 1] }}
+                    >
+                      <Link
+                        ref={i === 0 ? firstLinkRef : undefined}
+                        href={link.href}
+                        onClick={() => setOpen(false)}
+                        aria-current={active ? "page" : undefined}
+                        className={`flex min-h-12 items-center gap-4 py-2 font-display text-3xl font-semibold transition-colors sm:text-4xl ${
+                          active ? "text-gold-300" : "text-cream-50 hover:text-gold-300"
+                        }`}
+                      >
+                        <span className="w-6 text-xs font-sans font-medium text-gold-400/70">
+                          0{i + 1}
+                        </span>
+                        {link.label}
+                      </Link>
+                    </motion.li>
+                  );
+                })}
+              </ul>
+            </nav>
+
+            <motion.div
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.4 }}
+              className="border-t border-white/10 px-6 pb-8 pt-6 sm:px-10"
+            >
               <a
                 href={WHATSAPP_INQUIRY_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                onClick={() => setOpen(false)}
-                className="mt-2 inline-flex items-center justify-center gap-2 rounded-full bg-gold-500 px-5 py-2.5 text-sm font-semibold text-navy-950"
+                className="flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-[#25D366] px-6 text-base font-semibold text-white"
               >
-                Hire Tshewang
+                <MessageCircle size={20} />
+                Hire Tshewang on WhatsApp
               </a>
-            </div>
+              <p className="mt-4 text-center text-sm text-cream-100/60">
+                {CONTACT.whatsappDisplay} · {CONTACT.email}
+              </p>
+              <p className="mt-1 text-center text-xs uppercase tracking-[0.2em] text-gold-300/80">
+                {TAGLINE}
+              </p>
+            </motion.div>
           </motion.div>
         )}
       </AnimatePresence>
-    </header>
+    </>
   );
 }

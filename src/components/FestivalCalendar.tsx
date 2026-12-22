@@ -1,8 +1,8 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { ChevronLeft, ChevronRight, MapPin } from "lucide-react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { AnimatePresence, motion } from "framer-motion";
+import { CalendarDays, ChevronLeft, ChevronRight, MapPin, MessageCircle, X } from "lucide-react";
 import {
   FESTIVAL_CATEGORIES,
   FESTIVAL_EVENTS,
@@ -22,13 +22,13 @@ const CATEGORY_DOT: Record<FestivalCategory, string> = {
 };
 
 const CATEGORY_BADGE: Record<FestivalCategory, string> = {
-  "Public Holiday": "bg-rose-500/15 text-rose-700",
+  "Public Holiday": "bg-rose-500/15 text-rose-800",
   Paro: "bg-green-600/15 text-green-700",
   Thimphu: "bg-navy-700/15 text-navy-800",
-  Punakha: "bg-gold-500/20 text-gold-700",
-  Bumthang: "bg-teal-600/15 text-teal-700",
-  Phobjikha: "bg-blue-500/15 text-blue-700",
-  "East Bhutan": "bg-purple-500/15 text-purple-700",
+  Punakha: "bg-gold-500/25 text-[#7a5a1c]",
+  Bumthang: "bg-teal-600/15 text-teal-800",
+  Phobjikha: "bg-blue-500/15 text-blue-800",
+  "East Bhutan": "bg-purple-500/15 text-purple-800",
 };
 
 const CATEGORY_BORDER: Record<FestivalCategory, string> = {
@@ -41,241 +41,295 @@ const CATEGORY_BORDER: Record<FestivalCategory, string> = {
   "East Bhutan": "border-purple-500",
 };
 
-const WEEKDAYS = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"];
+const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const MONTH_FORMAT = new Intl.DateTimeFormat("en-US", { month: "long", year: "numeric" });
+const DAY_FORMAT = new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long" });
+
+/** Places that actually have events, so no filter ever shows an empty calendar. */
+const PLACES = FESTIVAL_CATEGORIES.filter((c) => FESTIVAL_EVENTS.some((e) => e.category === c));
+const FIRST_EVENT_ISO = [...FESTIVAL_EVENTS].sort((a, b) => a.startDate.localeCompare(b.startDate))[0]
+  .startDate;
 
 function toISODate(d: Date) {
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(
-    d.getDate()
-  ).padStart(2, "0")}`;
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 }
 
-function eventsOnDay(iso: string) {
-  return FESTIVAL_EVENTS.filter((e) => iso >= e.startDate && iso <= e.endDate);
-}
+const noopSubscribe = () => () => {};
 
 export default function FestivalCalendar() {
-  const today = useMemo(() => new Date(), []);
-  const [cursor, setCursor] = useState(() => new Date(today.getFullYear(), today.getMonth(), 1));
-  const [selected, setSelected] = useState<FestivalEvent | null>(null);
+  // "Today" is only known in the browser; the server renders the first month with events.
+  const todayISO = useSyncExternalStore(
+    noopSubscribe,
+    () => toISODate(new Date()),
+    () => null
+  );
+  const [offset, setOffset] = useState(0);
+  const [direction, setDirection] = useState(0);
+  const [place, setPlace] = useState<FestivalCategory | "All">("All");
+  const [selected, setSelected] = useState<FestivalEvent[] | null>(null);
+  const triggerRef = useRef<HTMLElement | null>(null);
 
+  const baseISO = todayISO ?? FIRST_EVENT_ISO;
+  const cursor = useMemo(() => {
+    const [y, m] = baseISO.split("-").map(Number);
+    return new Date(y, m - 1 + offset, 1);
+  }, [baseISO, offset]);
   const monthLabel = MONTH_FORMAT.format(cursor);
-  const todayISO = toISODate(today);
+
+  const events = useMemo(
+    () => (place === "All" ? FESTIVAL_EVENTS : FESTIVAL_EVENTS.filter((e) => e.category === place)),
+    [place]
+  );
 
   const days = useMemo(() => {
     const year = cursor.getFullYear();
     const month = cursor.getMonth();
-    const firstOfMonth = new Date(year, month, 1);
-    const startOffset = firstOfMonth.getDay();
+    const startOffset = new Date(year, month, 1).getDay();
     const daysInMonth = new Date(year, month + 1, 0).getDate();
     const totalCells = Math.ceil((startOffset + daysInMonth) / 7) * 7;
-
     return Array.from({ length: totalCells }, (_, i) => {
       const date = new Date(year, month, i - startOffset + 1);
+      const iso = toISODate(date);
       return {
         date,
-        iso: toISODate(date),
+        iso,
         inMonth: date.getMonth() === month,
+        events: events.filter((e) => iso >= e.startDate && iso <= e.endDate),
       };
     });
-  }, [cursor]);
+  }, [cursor, events]);
 
   const monthEvents = useMemo(() => {
     const monthStart = toISODate(new Date(cursor.getFullYear(), cursor.getMonth(), 1));
     const monthEnd = toISODate(new Date(cursor.getFullYear(), cursor.getMonth() + 1, 0));
-    return FESTIVAL_EVENTS.filter((e) => e.startDate <= monthEnd && e.endDate >= monthStart).sort(
-      (a, b) => a.startDate.localeCompare(b.startDate)
-    );
-  }, [cursor]);
+    return events
+      .filter((e) => e.startDate <= monthEnd && e.endDate >= monthStart)
+      .sort((a, b) => a.startDate.localeCompare(b.startDate));
+  }, [cursor, events]);
 
-  const goToMonth = (delta: number) =>
-    setCursor((c) => new Date(c.getFullYear(), c.getMonth() + delta, 1));
+  const upcoming = useMemo(() => {
+    const from = todayISO ?? FIRST_EVENT_ISO;
+    return [...events].filter((e) => e.endDate >= from).sort((a, b) => a.startDate.localeCompare(b.startDate))[0];
+  }, [events, todayISO]);
+
+  const goToMonth = (delta: number) => {
+    setDirection(delta);
+    setOffset((o) => o + delta);
+  };
+
+  const jumpTo = (iso: string) => {
+    const [y, m] = iso.split("-").map(Number);
+    const [by, bm] = baseISO.split("-").map(Number);
+    const target = (y - by) * 12 + (m - bm);
+    setDirection(target > offset ? 1 : -1);
+    setOffset(target);
+  };
+
+  const openEvents = (list: FestivalEvent[], trigger: HTMLElement) => {
+    triggerRef.current = trigger;
+    setSelected(list);
+  };
+  const closeEvents = () => {
+    setSelected(null);
+    const t = triggerRef.current;
+    requestAnimationFrame(() => t?.focus({ preventScroll: true }));
+  };
 
   return (
-    <div className="mx-auto max-w-7xl px-4 pb-24 sm:px-6 lg:px-8">
-      <div className="flex items-center justify-center gap-4 sm:gap-6">
-        <button
-          type="button"
-          onClick={() => goToMonth(-1)}
-          aria-label="Previous month"
-          className="flex h-10 w-10 items-center justify-center rounded-full border border-navy-900/15 bg-white text-navy-800 transition-colors hover:border-gold-500 hover:text-gold-600"
-        >
-          <ChevronLeft size={18} />
-        </button>
-        <h2 className="min-w-[200px] text-center font-display text-xl font-bold text-navy-950 sm:text-2xl">
-          {monthLabel}
-        </h2>
-        <button
-          type="button"
-          onClick={() => goToMonth(1)}
-          aria-label="Next month"
-          className="flex h-10 w-10 items-center justify-center rounded-full border border-navy-900/15 bg-white text-navy-800 transition-colors hover:border-gold-500 hover:text-gold-600"
-        >
-          <ChevronRight size={18} />
-        </button>
+    <div className="mx-auto max-w-7xl px-4 pb-24 pt-10 sm:px-6 sm:pt-14 lg:px-8">
+      {/* Filter by place */}
+      <div role="group" aria-label="Filter events by place" className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:px-0">
+        {(["All", ...PLACES] as const).map((p) => {
+          const isOn = place === p;
+          return (
+            <button
+              key={p}
+              type="button"
+              onClick={() => setPlace(p)}
+              aria-pressed={isOn}
+              className={`inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full border px-4 text-sm font-semibold transition-colors duration-200 ${
+                isOn
+                  ? "border-navy-950 bg-navy-950 text-cream-50"
+                  : "border-navy-900/15 bg-white text-navy-800 hover:border-navy-900/40"
+              }`}
+            >
+              {p !== "All" && <span className={`h-2.5 w-2.5 rounded-full ${CATEGORY_DOT[p]}`} aria-hidden="true" />}
+              {p === "All" ? "All places" : p}
+            </button>
+          );
+        })}
       </div>
 
-      <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-[1fr_300px]">
-        {/* Calendar grid */}
-        <div className="overflow-hidden rounded-2xl border border-navy-900/10 bg-white shadow-sm">
+      {upcoming && (
+        <button
+          type="button"
+          onClick={() => jumpTo(upcoming.startDate)}
+          className="mt-5 flex min-h-11 items-start gap-2 py-2 text-left text-sm font-medium text-navy-800 underline-offset-4 hover:underline sm:items-center"
+        >
+          <CalendarDays size={16} className="mt-0.5 shrink-0 text-gold-600 sm:mt-0" />
+          <span>
+            Next{place === "All" ? "" : ` in ${place}`}: <strong className="font-semibold">{upcoming.title}</strong>,{" "}
+            {upcoming.dateLabel}
+          </span>
+        </button>
+      )}
+
+      <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-[1fr_320px]">
+        <div className="overflow-hidden rounded-[1.25rem] border border-navy-900/10 bg-white shadow-sm">
+          <div className="flex items-center justify-between gap-3 border-b border-navy-900/10 px-3 py-3 sm:px-5">
+            <button
+              type="button"
+              onClick={() => goToMonth(-1)}
+              aria-label="Previous month"
+              className="flex h-11 w-11 items-center justify-center rounded-full border border-navy-900/15 text-navy-800 transition-colors duration-200 hover:border-gold-500 hover:text-gold-600"
+            >
+              <ChevronLeft size={18} />
+            </button>
+            <h2 className="font-display text-xl font-bold text-navy-950 sm:text-2xl" aria-live="polite">
+              {monthLabel}
+            </h2>
+            <button
+              type="button"
+              onClick={() => goToMonth(1)}
+              aria-label="Next month"
+              className="flex h-11 w-11 items-center justify-center rounded-full border border-navy-900/15 text-navy-800 transition-colors duration-200 hover:border-gold-500 hover:text-gold-600"
+            >
+              <ChevronRight size={18} />
+            </button>
+          </div>
+
           <div className="grid grid-cols-7 border-b border-navy-900/10 bg-cream-100">
             {WEEKDAYS.map((d) => (
-              <div
-                key={d}
-                className="py-2.5 text-center text-[11px] font-semibold tracking-wide text-navy-800/60"
-              >
-                {d}
+              <div key={d} className="py-2.5 text-center text-[11px] font-semibold uppercase tracking-wide text-navy-800/70">
+                <span className="sm:hidden">{d[0]}</span>
+                <span className="hidden sm:inline">{d}</span>
               </div>
             ))}
           </div>
 
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={monthLabel}
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.2 }}
-              className="grid grid-cols-7"
-            >
-              {days.map(({ date, iso, inMonth }) => {
-                const events = eventsOnDay(iso);
-                const isToday = iso === todayISO;
-                return (
-                  <div
-                    key={iso}
-                    className={`min-h-[84px] border-b border-r border-navy-900/5 p-1.5 last:border-r-0 sm:min-h-[104px] sm:p-2 ${
-                      inMonth ? "bg-white" : "bg-cream-50/60"
-                    }`}
-                  >
-                    <span
-                      className={`inline-flex h-6 w-6 items-center justify-center rounded-full text-xs font-medium ${
-                        isToday
-                          ? "bg-navy-950 text-cream-50"
-                          : inMonth
-                            ? "text-navy-900"
-                            : "text-navy-800/30"
+          <div className="relative overflow-hidden">
+            <AnimatePresence initial={false} mode="popLayout" custom={direction}>
+              <motion.div
+                key={`${monthLabel}-${place}`}
+                custom={direction}
+                initial={{ opacity: 0, x: direction * 40 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: direction * -40 }}
+                transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+                className="grid grid-cols-7"
+              >
+                {days.map(({ date, iso, inMonth, events: dayEvents }) => {
+                  const isToday = iso === todayISO;
+                  const hasEvents = dayEvents.length > 0;
+                  return (
+                    <div
+                      key={iso}
+                      className={`relative min-h-[3.5rem] border-b border-r border-navy-900/5 p-1 [&:nth-child(7n)]:border-r-0 sm:min-h-[6.5rem] sm:p-2 ${
+                        inMonth ? "bg-white" : "bg-cream-50/70"
                       }`}
                     >
-                      {date.getDate()}
-                    </span>
-                    <div className="mt-1 flex flex-col gap-1">
-                      {events.slice(0, 2).map((event) => (
-                        <button
-                          key={event.id}
-                          type="button"
-                          onClick={() => setSelected(event)}
-                          title={event.title}
-                          className={`truncate rounded px-1.5 py-0.5 text-left text-[10px] font-semibold leading-tight transition-opacity hover:opacity-80 sm:text-[11px] ${CATEGORY_BADGE[event.category]}`}
-                        >
-                          {event.title}
-                        </button>
-                      ))}
-                      {events.length > 2 && (
-                        <span className="px-1.5 text-[10px] font-medium text-navy-800/50">
-                          +{events.length - 2} more
-                        </span>
+                      <span
+                        className={`inline-flex h-7 w-7 items-center justify-center rounded-full text-xs font-medium ${
+                          isToday ? "bg-navy-950 text-cream-50" : inMonth ? "text-navy-900" : "text-navy-800/35"
+                        }`}
+                      >
+                        {date.getDate()}
+                      </span>
+
+                      {hasEvents && (
+                        <>
+                          {/* Phones: the whole day opens its events. */}
+                          <button
+                            type="button"
+                            onClick={(e) => openEvents(dayEvents, e.currentTarget)}
+                            aria-label={`${DAY_FORMAT.format(date)}: ${dayEvents.map((e) => e.title).join(", ")}`}
+                            className="absolute inset-0 flex items-end justify-center gap-1 pb-1.5 sm:hidden"
+                          >
+                            {dayEvents.slice(0, 3).map((ev) => (
+                              <span key={ev.id} className={`h-1.5 w-1.5 rounded-full ${CATEGORY_DOT[ev.category]}`} />
+                            ))}
+                          </button>
+                          <div className="mt-1 hidden flex-col gap-1 sm:flex">
+                            {dayEvents.slice(0, 2).map((event) => (
+                              <button
+                                key={event.id}
+                                type="button"
+                                onClick={(e) => openEvents([event], e.currentTarget)}
+                                className={`truncate rounded-md px-1.5 py-1 text-left text-[11px] font-semibold leading-tight transition-opacity duration-200 hover:opacity-80 ${CATEGORY_BADGE[event.category]}`}
+                              >
+                                {event.title}
+                              </button>
+                            ))}
+                            {dayEvents.length > 2 && (
+                              <button
+                                type="button"
+                                onClick={(e) => openEvents(dayEvents, e.currentTarget)}
+                                className="px-1.5 text-left text-[10px] font-medium text-navy-800/70 hover:underline"
+                              >
+                                +{dayEvents.length - 2} more
+                              </button>
+                            )}
+                          </div>
+                        </>
                       )}
                     </div>
-                  </div>
-                );
-              })}
-            </motion.div>
-          </AnimatePresence>
+                  );
+                })}
+              </motion.div>
+            </AnimatePresence>
+          </div>
         </div>
 
-        {/* Sidebar */}
-        <div className="space-y-6">
-          <div className="rounded-2xl border border-navy-900/10 bg-white p-5 shadow-sm">
-            <p className="text-xs font-semibold uppercase tracking-wide text-navy-800/50">
-              Legend
-            </p>
-            <div className="mt-3 grid grid-cols-2 gap-x-3 gap-y-2">
-              {FESTIVAL_CATEGORIES.map((cat) => (
-                <div key={cat} className="flex items-center gap-2">
-                  <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${CATEGORY_DOT[cat]}`} />
-                  <span className="text-xs text-navy-800/75">{cat}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          <div className="rounded-2xl border border-navy-900/10 bg-white p-5 shadow-sm">
-            <p className="text-xs font-semibold uppercase tracking-wide text-navy-800/50">
-              {monthLabel} Events
-            </p>
-            <div className="mt-3 space-y-3">
+        <aside className="space-y-6">
+          <div className="rounded-[1.25rem] border border-navy-900/10 bg-white p-5 shadow-sm">
+            <h3 className="text-xs font-semibold uppercase tracking-[0.16em] text-navy-800/70">
+              {monthLabel}
+              {place !== "All" ? ` · ${place}` : ""}
+            </h3>
+            <div className="mt-3 space-y-2.5">
               {monthEvents.length === 0 && (
-                <p className="text-sm text-navy-800/50">No listed events this month.</p>
+                <p className="text-sm text-navy-800/70">
+                  No listed events this month{place !== "All" ? ` in ${place}` : ""}.
+                </p>
               )}
               {monthEvents.map((event) => (
                 <button
                   key={event.id}
                   type="button"
-                  onClick={() => setSelected(event)}
-                  className={`block w-full rounded-lg border-l-4 bg-cream-100/70 px-3 py-2 text-left transition-colors hover:bg-cream-100 ${CATEGORY_BORDER[event.category]}`}
+                  onClick={(e) => openEvents([event], e.currentTarget)}
+                  className={`block min-h-11 w-full rounded-lg border-l-4 bg-cream-100/70 px-3 py-2.5 text-left transition-colors duration-200 hover:bg-cream-100 ${CATEGORY_BORDER[event.category]}`}
                 >
                   <span className="flex items-center justify-between gap-2">
                     <span className="text-sm font-semibold text-navy-950">{event.title}</span>
                     {event.type === "holiday" && (
-                      <span className="shrink-0 rounded-full bg-rose-500 px-1.5 py-0.5 text-[9px] font-bold text-white">
-                        PH
-                      </span>
+                      <span className="shrink-0 rounded-full bg-rose-600 px-1.5 py-0.5 text-[9px] font-bold text-white">PH</span>
                     )}
                   </span>
-                  <span className="text-xs text-navy-800/60">{event.dateLabel}</span>
+                  <span className="text-xs text-navy-800/70">{event.dateLabel}</span>
                 </button>
               ))}
             </div>
           </div>
-        </div>
+
+          <div className="rounded-[1.25rem] border border-navy-900/10 bg-white p-5 shadow-sm">
+            <h3 className="text-xs font-semibold uppercase tracking-[0.16em] text-navy-800/70">Legend</h3>
+            <ul className="mt-3 grid grid-cols-2 gap-x-3 gap-y-2">
+              {FESTIVAL_CATEGORIES.map((cat) => (
+                <li key={cat} className="flex items-center gap-2">
+                  <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${CATEGORY_DOT[cat]}`} />
+                  <span className="text-xs text-navy-800/80">{cat}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </aside>
       </div>
 
-      {/* Selected event detail */}
-      <AnimatePresence>
-        {selected && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[60] flex items-center justify-center bg-navy-950/80 p-4 backdrop-blur-sm"
-            onClick={() => setSelected(null)}
-          >
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.95 }}
-              transition={{ duration: 0.2 }}
-              className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl"
-              onClick={(e) => e.stopPropagation()}
-            >
-              <span
-                className={`inline-flex rounded-full px-3 py-1 text-[11px] font-semibold uppercase tracking-wide ${CATEGORY_BADGE[selected.category]}`}
-              >
-                {selected.category}
-              </span>
-              <h3 className="mt-3 font-display text-xl font-bold text-navy-950">
-                {selected.title}
-              </h3>
-              <p className="mt-1 text-sm font-medium text-navy-800/60">{selected.dateLabel}</p>
-              <p className="mt-3 text-sm leading-relaxed text-navy-800/75">
-                {selected.description}
-              </p>
-              <button
-                type="button"
-                onClick={() => setSelected(null)}
-                className="mt-5 w-full rounded-full border border-navy-900/15 py-2.5 text-sm font-semibold text-navy-800 hover:bg-cream-100"
-              >
-                Close
-              </button>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      <EventDialog events={selected} onClose={closeEvents} />
 
-      <div className="mt-10 rounded-2xl border border-navy-900/10 bg-cream-100 p-6 text-center sm:p-8">
-        <p className="flex items-center justify-center gap-2 text-sm font-medium text-navy-800/70">
-          <MapPin size={16} className="shrink-0 text-gold-600" />
+      <div className="mt-10 rounded-[1.25rem] border border-navy-900/10 bg-cream-100 p-6 text-center sm:p-8">
+        <p className="mx-auto flex max-w-3xl items-start justify-center gap-2 text-sm font-medium text-navy-800/80 sm:items-center">
+          <MapPin size={16} className="mt-0.5 shrink-0 text-gold-600 sm:mt-0" />
           Tshechu dates follow Bhutan&apos;s lunar calendar and are confirmed annually by the
           Department of Tourism. Dates above are best estimates — message Tshewang to confirm
           before booking.
@@ -286,11 +340,114 @@ export default function FestivalCalendar() {
           )}`}
           target="_blank"
           rel="noopener noreferrer"
-          className="mt-4 inline-flex items-center justify-center gap-2 rounded-full bg-[#25D366] px-6 py-3 text-sm font-semibold text-white shadow-md transition-transform hover:scale-[1.02]"
+          className="mt-5 inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#25D366] px-6 text-sm font-semibold text-white shadow-md transition-transform duration-200 hover:-translate-y-0.5"
         >
+          <MessageCircle size={18} />
           Confirm Dates on WhatsApp
         </a>
       </div>
     </div>
+  );
+}
+
+function EventDialog({ events, onClose }: { events: FestivalEvent[] | null; onClose: () => void }) {
+  return (
+    <AnimatePresence>
+      {events && events.length > 0 && <EventDialogPanel events={events} onClose={onClose} />}
+    </AnimatePresence>
+  );
+}
+
+function EventDialogPanel({ events, onClose }: { events: FestivalEvent[]; onClose: () => void }) {
+  const closeRef = useRef<HTMLButtonElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    closeRef.current?.focus();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+      if (e.key === "Tab" && panelRef.current) {
+        const focusable = Array.from(panelRef.current.querySelectorAll<HTMLElement>("a, button"));
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [onClose]);
+
+  return (
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.2 }}
+      className="fixed inset-0 z-[80] flex items-end justify-center bg-navy-950/70 p-0 backdrop-blur-sm sm:items-center sm:p-4"
+      onClick={onClose}
+    >
+      <motion.div
+        ref={panelRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="event-dialog-title"
+        initial={{ opacity: 0, y: 24 }}
+        animate={{ opacity: 1, y: 0 }}
+        exit={{ opacity: 0, y: 24 }}
+        transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+        className="max-h-[85vh] w-full max-w-lg overflow-y-auto rounded-t-[1.5rem] bg-white p-6 shadow-2xl sm:rounded-[1.5rem] sm:p-8"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="flex items-start justify-between gap-4">
+          <h2 id="event-dialog-title" className="font-display text-2xl font-bold text-navy-950">
+            {events.length === 1 ? events[0].title : `${events.length} events this day`}
+          </h2>
+          <button
+            ref={closeRef}
+            type="button"
+            onClick={onClose}
+            aria-label="Close event details"
+            className="-mr-2 -mt-1 flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-navy-800 hover:bg-cream-100"
+          >
+            <X size={20} />
+          </button>
+        </div>
+        <div className="mt-4 space-y-6">
+          {events.map((event) => (
+            <article key={event.id}>
+              <span
+                className={`inline-flex rounded-full px-3 py-1 text-[11px] font-semibold uppercase tracking-wide ${CATEGORY_BADGE[event.category]}`}
+              >
+                {event.category}
+              </span>
+              {events.length > 1 && (
+                <h3 className="mt-3 font-display text-xl font-semibold text-navy-950">{event.title}</h3>
+              )}
+              <p className="mt-2 text-sm font-semibold text-navy-800/80">{event.dateLabel}</p>
+              <p className="mt-2 text-sm leading-relaxed text-navy-800/80">{event.description}</p>
+              {event.type === "festival" && (
+                <a
+                  href={`${WHATSAPP_BASE_URL}?text=${encodeURIComponent(
+                    `Hello Tshewang, I would like to plan my trip around ${event.title} (${event.dateLabel}). Could you confirm the exact dates?`
+                  )}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-full bg-[#25D366] px-5 text-sm font-semibold text-white"
+                >
+                  <MessageCircle size={16} />
+                  Ask Tshewang about this festival
+                </a>
+              )}
+            </article>
+          ))}
+        </div>
+      </motion.div>
+    </motion.div>
   );
 }

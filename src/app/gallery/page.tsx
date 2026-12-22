@@ -1,36 +1,44 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import FullGallery from "@/components/FullGallery";
+import PageBanner from "@/components/PageBanner";
 import { BRAND_NAME } from "@/lib/constants";
-import { GALLERY_PHOTOS } from "@/lib/gallery-data";
+import { GALLERY_PHOTOS, isGalleryCategory } from "@/lib/gallery-data";
 
 export const metadata: Metadata = {
   title: `Photo Gallery | ${BRAND_NAME}`,
-  description:
-    "Browse the full photo gallery of Bhutan Yue Nor Tours and Travel — dzongs, monasteries, festivals, rivers, and guided journeys across Bhutan led by Tshewang.",
+  description: `Browse the full photo gallery of ${BRAND_NAME} — dzongs, temples, festivals, wildlife, rivers and villages across Bhutan, with guided journeys led by Tshewang.`,
+  openGraph: {
+    title: `Photo Gallery | ${BRAND_NAME}`,
+    images: ["/images/dzong-courtyard-lookup-1.jpg"],
+  },
 };
 
-export default function GalleryPage() {
+export default async function GalleryPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
+}) {
+  const { category } = await searchParams;
+  const initialCategory = isGalleryCategory(category) ? category : "all";
+
   return (
     <div className="bg-cream-50">
-      <section className="relative overflow-hidden bg-navy-950 pb-16 pt-32 sm:pb-20 sm:pt-40">
-        <div className="mx-auto max-w-7xl px-4 text-center sm:px-6 lg:px-8">
-          <span className="text-xs font-semibold uppercase tracking-[0.18em] text-gold-300">
-            Full Gallery
-          </span>
-          <h1 className="mt-3 font-display text-3xl font-bold text-cream-50 sm:text-5xl">
-            Glimpses of Bhutan
-          </h1>
-          <p className="mx-auto mt-4 max-w-2xl text-base leading-relaxed text-cream-100/75">
-            {GALLERY_PHOTOS.length} photographs from the road — dzongs and monasteries, sacred
-            chortens, rivers and mountains, and the guided journeys Tshewang shares with every
-            traveler.
-          </p>
-        </div>
-      </section>
+      <PageBanner
+        eyebrow="Full Gallery"
+        title="Glimpses of Bhutan"
+        image="/images/dzong-courtyard-lookup-1.jpg"
+        imageAlt="Looking up at the tiered, carved rooftops of a dzong courtyard"
+      >
+        <p>
+          {GALLERY_PHOTOS.length} photographs from the road — dzongs and temples, festivals and
+          guests, wildlife, rivers and villages.
+        </p>
+      </PageBanner>
 
-      <div className="pt-16 sm:pt-20">
-        <FullGallery />
-      </div>
+      <Suspense fallback={null}>
+        <FullGallery initialCategory={initialCategory} />
+      </Suspense>
     </div>
   );
 }
