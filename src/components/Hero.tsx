@@ -40,14 +40,14 @@ export default function Hero() {
       <div className="mx-auto w-full max-w-7xl px-4 pb-10 pt-32 sm:px-6 sm:pb-12 lg:px-8 lg:pb-14">
         <div className="max-w-3xl">
           <p
-            className="hero-line inline-flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.16em] text-gold-300 sm:text-xs sm:tracking-[0.22em]"
+            className="hero-line inline-flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.16em] text-gold-300 sm:text-[0.8125rem] sm:tracking-[0.22em]"
             style={line(0)}
           >
             <span className="prayer-flags" aria-hidden="true" />
             Owner &amp; Certified Cultural Guide
           </p>
 
-          <h1 className="mt-5 font-display text-[2.6rem] font-bold leading-[1.05] text-cream-50 sm:text-6xl lg:text-7xl">
+          <h1 className="mt-5 font-display text-[2.5rem] font-bold leading-[1.08] text-cream-50 sm:text-6xl">
             {HEADLINE.map((text, i) => (
               <span key={text} className="hero-line block" style={line(120 + i * 140)}>
                 {text}
@@ -67,14 +67,14 @@ export default function Hero() {
               href={WHATSAPP_INQUIRY_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#25D366] px-7 text-sm font-semibold text-white shadow-lg shadow-black/25 transition-transform duration-200 hover:-translate-y-0.5"
+              className="btn btn-whatsapp shadow-lg shadow-black/25"
             >
               <MessageCircle size={20} />
               Book Guide via WhatsApp
             </a>
             <a
               href="#credentials"
-              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-cream-50/40 bg-navy-950/30 px-7 text-sm font-semibold text-cream-50 backdrop-blur-sm transition-[background-color,transform] duration-200 hover:-translate-y-0.5 hover:bg-navy-950/50"
+              className="btn btn-ghost"
             >
               <ScrollText size={18} />
               Explore Credentials
@@ -83,18 +83,18 @@ export default function Hero() {
         </div>
 
         <div className="hero-line mt-10 flex items-end justify-between gap-6" style={line(820)}>
-          <ul className="grid flex-1 grid-cols-1 gap-x-8 gap-y-3 border-t border-cream-50/20 pr-16 pt-5 sm:max-w-2xl sm:grid-cols-2 sm:pr-0">
+          <ul className="flex flex-1 flex-wrap gap-3 pr-16 sm:pr-0">
             {TRUST_ITEMS.map(({ icon: Icon, label }) => (
-              <li key={label} className="flex items-center gap-3">
+              <li key={label} className="flex min-h-11 items-center gap-3 rounded-full border border-cream-50/25 bg-navy-950/45 px-4 backdrop-blur-sm">
                 <Icon size={18} className="shrink-0 text-gold-300" aria-hidden="true" />
-                <span className="text-sm font-medium text-cream-100/90">{label}</span>
+                <span className="text-base font-medium text-cream-50">{label}</span>
               </li>
             ))}
           </ul>
 
           <a
             href="#motion"
-            className="hidden shrink-0 flex-col items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.22em] text-cream-100/75 transition-colors hover:text-gold-300 md:flex"
+            className="hidden shrink-0 flex-col items-center gap-2 text-xs font-semibold uppercase tracking-[0.22em] text-cream-100/75 transition-colors hover:text-gold-300 md:flex"
           >
             <span className="relative flex h-10 w-6 justify-center rounded-full border border-current pt-2">
               <span className="scroll-cue-dot h-2 w-1 rounded-full bg-current" />

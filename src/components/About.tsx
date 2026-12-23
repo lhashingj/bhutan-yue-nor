@@ -35,7 +35,7 @@ export default function About() {
         <Reveal className="relative lg:col-span-7">
           <div
             ref={frameRef}
-            className="relative aspect-[4/3] w-full overflow-hidden rounded-[1.75rem] bg-navy-900 shadow-2xl shadow-navy-950/20 sm:aspect-[16/10]"
+            className="relative aspect-[4/3] w-full overflow-hidden rounded-[1.75rem] bg-deep shadow-2xl shadow-navy-950/20 sm:aspect-[16/10]"
           >
             <motion.div style={{ y }} className="absolute inset-x-0 -top-[9%] h-[118%]">
               <Image
@@ -49,9 +49,9 @@ export default function About() {
             </motion.div>
           </div>
 
-          <div className="relative -mt-14 ml-4 flex w-fit items-center gap-4 rounded-2xl bg-navy-950 px-6 py-5 text-cream-50 shadow-xl sm:ml-8 lg:absolute lg:-bottom-10 lg:-right-8 lg:m-0">
+          <div className="relative -mt-14 ml-4 flex w-fit items-center gap-4 on-dark rounded-2xl bg-navy-950 px-6 py-5 text-cream-50 shadow-xl sm:ml-8 lg:absolute lg:-bottom-10 lg:-right-8 lg:m-0">
             <CountUp to={18} suffix="+" className="font-display text-5xl font-bold tabular-nums text-gold-300" />
-            <p className="text-xs font-semibold uppercase leading-relaxed tracking-[0.16em] text-cream-100/80">
+            <p className="text-[0.8125rem] font-semibold uppercase leading-relaxed tracking-[0.16em] text-cream-100/80">
               Years guiding
               <br />
               since 2008
@@ -79,7 +79,7 @@ export default function About() {
                 <span className="font-display text-lg font-semibold text-gold-600">0{i + 1}</span>
                 <div>
                   <h3 className="font-display text-lg font-semibold text-navy-950">{title}</h3>
-                  <p className="mt-1.5 text-sm leading-relaxed text-navy-800/80">{text}</p>
+                  <p className="mt-1.5 text-base leading-relaxed text-navy-800/85">{text}</p>
                 </div>
               </Reveal>
             ))}

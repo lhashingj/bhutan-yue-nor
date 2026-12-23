@@ -12,6 +12,9 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    ".claude/**",
+    "yue-nor-kit/**",
+    "yue-nor-update/**",
   ]),
 ]);
 

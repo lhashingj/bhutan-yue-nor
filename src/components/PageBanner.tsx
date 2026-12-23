@@ -7,7 +7,7 @@ const line = (ms: number) => ({ ["--line-delay" as string]: `${ms}ms` });
 function BannerText({ eyebrow, title, children }: { eyebrow: string; title: string; children?: ReactNode }) {
   return (
     <div>
-      <p className="hero-line flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.22em] text-gold-300" style={line(0)}>
+      <p className="hero-line flex items-center gap-3 text-[0.8125rem] font-semibold uppercase tracking-[0.22em] text-gold-300" style={line(0)}>
         <span className="prayer-flags" aria-hidden="true" />
         {eyebrow}
       </p>

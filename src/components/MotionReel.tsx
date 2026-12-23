@@ -224,7 +224,7 @@ function ReelCard({
           {shouldPlay ? <Pause size={18} /> : <Play size={18} className="translate-x-px" />}
         </button>
       </div>
-      <figcaption className="mt-3 flex w-0 min-w-full items-baseline gap-3 text-sm leading-snug text-cream-100/80">
+      <figcaption className="mt-3 flex w-0 min-w-full items-baseline gap-3 text-base leading-snug text-cream-100/80">
         <span className="font-display text-gold-300">{String(index + 1).padStart(2, "0")}</span>
         {video.caption}
       </figcaption>

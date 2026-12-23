@@ -37,13 +37,13 @@ export default function Gallery() {
             <h2 id="gallery-title" className="mt-4 font-display text-4xl font-bold leading-tight text-navy-950 sm:text-5xl">
               Glimpses of Bhutan
             </h2>
-            <p className="mt-4 text-base leading-relaxed text-navy-800/80">
+            <p className="mt-4 text-base leading-relaxed text-navy-800/85">
               Dzongs, monasteries, festivals, and the landscapes Tshewang shares with every traveler.
             </p>
           </div>
           <Link
             href="/gallery"
-            className="group inline-flex min-h-12 w-fit items-center gap-2 rounded-full bg-navy-950 px-6 text-sm font-semibold text-cream-50 transition-[background-color,transform] duration-200 hover:-translate-y-0.5 hover:bg-navy-800"
+            className="group btn btn-primary w-fit"
           >
             View all {GALLERY_PHOTOS.length} photos
             <ArrowRight size={17} className="transition-transform duration-200 group-hover:translate-x-1" />
@@ -57,7 +57,7 @@ export default function Gallery() {
                 type="button"
                 onClick={(e) => open(i, e.currentTarget)}
                 aria-label={`Open photo: ${photo.alt}`}
-                className="group relative block h-full w-full overflow-hidden rounded-2xl bg-navy-900"
+                className="on-dark group relative block h-full w-full overflow-hidden rounded-2xl bg-deep"
               >
                 <Image
                   src={photo.image}

@@ -96,7 +96,7 @@ export default function Services() {
                 </motion.div>
               </AnimatePresence>
               <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-navy-950/80 to-transparent p-6">
-                <p className="font-display text-sm text-gold-300" aria-live="polite">
+                <p className="font-display text-base text-gold-300" aria-live="polite">
                   0{active + 1} / 0{SERVICES.length} · {current.title}
                 </p>
               </div>
@@ -128,22 +128,22 @@ export default function Services() {
                       className="group block w-full text-left"
                     >
                       <span
-                        className={`font-display text-sm transition-colors duration-300 ${
-                          isActive ? "text-gold-300" : "text-gold-300 lg:text-cream-100/40"
+                        className={`font-display text-base transition-colors duration-300 ${
+                          isActive ? "text-gold-300" : "text-gold-300 lg:text-cream-100/65"
                         }`}
                       >
                         0{i + 1}
                       </span>
                       <span
                         className={`mt-2 block font-display text-2xl font-semibold transition-colors duration-300 sm:text-3xl ${
-                          isActive ? "text-cream-50" : "text-cream-50 lg:text-cream-50/55 lg:group-hover:text-cream-50/80"
+                          isActive ? "text-cream-50" : "text-cream-50 lg:text-cream-50/70 lg:group-hover:text-cream-50/90"
                         }`}
                       >
                         {service.title}
                       </span>
                       <span
                         className={`mt-3 block max-w-lg text-base leading-relaxed transition-colors duration-300 ${
-                          isActive ? "text-cream-100/80" : "text-cream-100/80 lg:text-cream-100/50"
+                          isActive ? "text-cream-100/80" : "text-cream-100/80 lg:text-cream-100/70"
                         }`}
                       >
                         {service.text}

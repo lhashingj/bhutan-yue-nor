@@ -81,20 +81,20 @@ export default function FullGallery({ initialCategory }: { initialCategory: Filt
                 type="button"
                 onClick={() => choose(f.slug)}
                 aria-pressed={selected}
-                className={`relative inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full px-4 text-sm font-semibold transition-colors duration-200 ${
-                  selected ? "text-cream-50" : "text-navy-800 hover:bg-navy-950/5"
+                className={`relative inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full px-4 text-base font-semibold transition-colors duration-200 ${
+                  selected ? "text-ink-fixed" : "text-navy-800 hover:bg-navy-950/5"
                 }`}
               >
                 {selected && (
                   <motion.span
                     layoutId="gallery-filter"
-                    className="absolute inset-0 -z-0 rounded-full bg-navy-950"
+                    className="absolute inset-0 -z-0 rounded-full bg-gold-400"
                     transition={{ type: "spring", stiffness: 400, damping: 34 }}
                   />
                 )}
                 <span className="relative">{f.label}</span>
                 <span
-                  className={`relative text-xs tabular-nums ${selected ? "text-gold-300" : "text-navy-800/60"}`}
+                  className={`relative text-[0.8125rem] tabular-nums ${selected ? "text-ink-fixed/80" : "text-navy-800/80"}`}
                 >
                   {counts[f.slug]}
                 </span>
@@ -105,7 +105,7 @@ export default function FullGallery({ initialCategory }: { initialCategory: Filt
       </div>
 
       <div className="mx-auto max-w-7xl px-4 pt-10 sm:px-6 lg:px-8">
-        <p className="mb-6 text-sm text-navy-800/75" aria-live="polite">
+        <p className="mb-6 text-base text-navy-800/85" aria-live="polite">
           <span className="font-semibold text-navy-950">
             {photos.length} photograph{photos.length === 1 ? "" : "s"}
           </span>
@@ -131,7 +131,7 @@ export default function FullGallery({ initialCategory }: { initialCategory: Filt
                   type="button"
                   onClick={(e) => open(i, e.currentTarget)}
                   aria-label={`Open photo ${i + 1} of ${photos.length}: ${photo.alt}`}
-                  className="group relative block h-full w-full overflow-hidden rounded-xl bg-navy-900 text-left"
+                  className="on-dark group relative block h-full w-full overflow-hidden rounded-xl bg-deep text-left"
                 >
                   <Image
                     src={photo.image}
@@ -146,7 +146,7 @@ export default function FullGallery({ initialCategory }: { initialCategory: Filt
                     className="object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105"
                   />
                   <span className="absolute inset-0 bg-gradient-to-t from-navy-950/85 via-navy-950/10 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100" />
-                  <span className="absolute inset-x-0 bottom-0 translate-y-2 p-3 text-xs leading-snug text-cream-50 opacity-0 transition-[opacity,transform] duration-300 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100 sm:text-sm">
+                  <span className="absolute inset-x-0 bottom-0 translate-y-2 line-clamp-3 p-3 text-base leading-snug text-cream-50 opacity-0 transition-[opacity,transform] duration-300 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100 sm:text-base">
                     {photo.caption}
                   </span>
                   <span className="absolute right-2 top-2 flex h-8 w-8 items-center justify-center rounded-full bg-navy-950/60 text-cream-50 opacity-0 backdrop-blur-sm transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100">

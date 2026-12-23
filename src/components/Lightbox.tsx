@@ -137,10 +137,10 @@ function Viewer({
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
       transition={{ duration: 0.25 }}
-      className="on-dark fixed inset-0 z-[80] flex flex-col bg-navy-950/97 backdrop-blur-sm"
+      className="on-dark fixed inset-0 z-[80] flex flex-col overscroll-contain bg-navy-950/97 backdrop-blur-sm"
     >
       <div className="flex items-center justify-between gap-4 px-4 py-3 sm:px-6">
-        <p className="font-display text-sm tabular-nums text-cream-100/80" aria-live="polite">
+        <p className="font-display text-base tabular-nums text-cream-100/80" aria-live="polite">
           <span className="text-gold-300">{index + 1}</span> / {total}
         </p>
         <button
@@ -223,7 +223,7 @@ function Viewer({
             <ChevronLeft size={22} />
           </button>
         )}
-        <p className="mx-auto max-w-3xl flex-1 text-center text-sm leading-relaxed text-cream-100/90 sm:text-base">
+        <p className="mx-auto max-w-3xl flex-1 text-center text-base leading-relaxed text-cream-100/90 sm:text-base">
           {photo.caption}
         </p>
         {total > 1 && (

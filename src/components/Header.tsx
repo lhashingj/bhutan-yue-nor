@@ -14,6 +14,7 @@ import {
   WHATSAPP_INQUIRY_URL,
 } from "@/lib/constants";
 import { LOGO } from "@/lib/brand";
+import ThemeToggle from "@/components/ThemeToggle";
 
 const HOME_SECTIONS = NAV_LINKS.filter((l) => l.href.startsWith("/#")).map((l) => l.section);
 
@@ -94,15 +95,18 @@ export default function Header() {
   const isActive = (link: (typeof NAV_LINKS)[number]) =>
     link.href.startsWith("/#") ? isHome && activeSection === link.section : pathname === link.href;
 
-  const solid = scrolled || open;
+  // Over a photograph the bar is transparent with cream text; once the page
+  // scrolls it takes the theme (cream bar in light mode, deep navy in dark).
+  const solid = scrolled;
+  const ink = solid ? "text-navy-950" : "text-cream-50";
 
   return (
     <>
       <header
-        className={`on-dark fixed inset-x-0 top-0 z-50 transition-[background-color,box-shadow,backdrop-filter] duration-300 ${
+        className={`fixed inset-x-0 top-0 z-50 transition-[background-color,box-shadow,backdrop-filter] duration-300 ${
           solid
-            ? "bg-navy-950/92 shadow-lg shadow-navy-950/25 backdrop-blur-md"
-            : "bg-gradient-to-b from-navy-950/70 via-navy-950/25 to-transparent"
+            ? "border-b border-navy-950/10 bg-cream-50/90 shadow-sm shadow-navy-950/5 backdrop-blur-xl"
+            : "on-dark bg-gradient-to-b from-navy-950/80 via-navy-950/35 to-transparent"
         }`}
       >
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
@@ -122,16 +126,16 @@ export default function Header() {
               className="h-11 w-11 shrink-0 drop-shadow-md sm:h-12 sm:w-12"
             />
             <span className="flex flex-col leading-none">
-              <span className="font-display text-xl font-semibold tracking-wide text-cream-50 sm:text-2xl">
+              <span className={`font-display text-xl font-semibold tracking-wide sm:text-2xl ${ink}`}>
                 {BRAND_SHORT}
               </span>
-              <span className="mt-1 text-[10px] font-medium uppercase tracking-[0.22em] text-gold-300 sm:text-[11px]">
+              <span className={`mt-1 text-xs font-semibold uppercase tracking-[0.2em] ${solid ? "text-gold-600" : "text-gold-300"}`}>
                 Tours and Travel
               </span>
             </span>
           </Link>
 
-          <nav aria-label="Main" className="hidden items-center gap-1 lg:flex">
+          <nav aria-label="Main" className="hidden items-center gap-1 lg:ml-auto lg:flex">
             {NAV_LINKS.map((link) => {
               const active = isActive(link);
               return (
@@ -139,15 +143,17 @@ export default function Header() {
                   key={link.href}
                   href={link.href}
                   aria-current={active ? (link.href.startsWith("/#") ? "location" : "page") : undefined}
-                  className={`relative rounded-full px-3 py-2 text-sm font-medium transition-colors duration-200 xl:px-4 ${
-                    active ? "text-gold-300" : "text-cream-100/90 hover:text-gold-300"
+                  className={`relative inline-flex min-h-11 items-center rounded-full px-3 text-[0.9375rem] font-medium transition-colors duration-200 xl:px-4 ${
+                    solid
+                      ? active ? "text-gold-600" : "text-navy-800 hover:text-navy-950"
+                      : active ? "text-gold-300" : "text-cream-50 hover:text-gold-300"
                   }`}
                 >
                   {link.short}
                   {active && (
                     <motion.span
                       layoutId="nav-underline"
-                      className="absolute inset-x-3 -bottom-0.5 h-0.5 rounded-full bg-gold-400 xl:inset-x-4"
+                      className="absolute inset-x-3 bottom-1.5 h-0.5 rounded-full bg-gold-500 xl:inset-x-4"
                       transition={{ type: "spring", stiffness: 380, damping: 32 }}
                     />
                   )}
@@ -156,26 +162,28 @@ export default function Header() {
             })}
           </nav>
 
-          <a
-            href={WHATSAPP_INQUIRY_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="hidden items-center gap-2 whitespace-nowrap rounded-full bg-gold-400 px-5 py-2.5 text-sm font-semibold text-navy-950 shadow-md transition-[transform,background-color] duration-200 hover:-translate-y-0.5 hover:bg-gold-300 lg:inline-flex"
-          >
-            Hire Tshewang
-          </a>
-
-          <button
-            ref={menuButtonRef}
-            type="button"
-            onClick={() => setOpen(true)}
-            className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/15 text-cream-50 transition-colors hover:bg-white/10 lg:hidden"
+          <div className="flex items-center gap-2 sm:gap-3">
+            <ThemeToggle className={ink} />
+            <a
+              href={WHATSAPP_INQUIRY_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn btn-gold hidden min-h-11 px-5 text-[0.9375rem] lg:inline-flex"
+            >
+              Hire Tshewang
+            </a>
+            <button
+              ref={menuButtonRef}
+              type="button"
+              onClick={() => setOpen(true)}
+              className={`inline-flex h-11 w-11 items-center justify-center rounded-full border border-current/25 transition-colors hover:bg-current/10 lg:hidden ${ink}`}
             aria-label="Open menu"
             aria-expanded={open}
             aria-controls="mobile-menu"
-          >
-            <Menu size={22} />
-          </button>
+            >
+              <Menu size={22} aria-hidden="true" />
+            </button>
+          </div>
         </div>
       </header>
 
@@ -191,25 +199,28 @@ export default function Header() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.25 }}
-            className="on-dark fixed inset-0 z-[70] flex flex-col overflow-y-auto bg-navy-950 lg:hidden"
+            className="fixed inset-0 z-[70] flex flex-col overflow-y-auto overscroll-contain bg-cream-50 text-navy-950 lg:hidden"
           >
             <div className="flex items-center justify-between px-4 py-3 sm:px-6">
               <span className="flex items-center gap-3">
                 <Image src={LOGO.icon} alt="" width={44} height={44} unoptimized className="h-11 w-11" />
-                <span className="font-display text-xl font-semibold text-cream-50">{BRAND_SHORT}</span>
+                <span className="font-display text-xl font-semibold text-navy-950">{BRAND_SHORT}</span>
               </span>
-              <button
-                type="button"
-                onClick={() => setOpen(false)}
-                className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/15 text-cream-50 hover:bg-white/10"
-                aria-label="Close menu"
-              >
-                <X size={22} />
-              </button>
+              <span className="flex items-center gap-2 text-navy-950">
+                <ThemeToggle />
+                <button
+                  type="button"
+                  onClick={() => setOpen(false)}
+                  className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-current/25 hover:bg-current/10"
+                  aria-label="Close menu"
+                >
+                  <X size={22} aria-hidden="true" />
+                </button>
+              </span>
             </div>
 
             <nav aria-label="Main" className="flex flex-1 flex-col justify-center px-6 py-8 sm:px-10">
-              <ul className="space-y-1">
+              <ul>
                 {NAV_LINKS.map((link, i) => {
                   const active = isActive(link);
                   return (
@@ -224,13 +235,10 @@ export default function Header() {
                         href={link.href}
                         onClick={() => setOpen(false)}
                         aria-current={active ? "page" : undefined}
-                        className={`flex min-h-12 items-center gap-4 py-2 font-display text-3xl font-semibold transition-colors sm:text-4xl ${
-                          active ? "text-gold-300" : "text-cream-50 hover:text-gold-300"
+                        className={`flex min-h-14 items-center gap-4 border-b border-navy-950/10 py-2 font-display text-2xl font-semibold transition-colors sm:text-3xl ${
+                          active ? "text-gold-600" : "text-navy-950 hover:text-gold-600"
                         }`}
                       >
-                        <span className="w-6 text-xs font-sans font-medium text-gold-400/70">
-                          0{i + 1}
-                        </span>
                         {link.label}
                       </Link>
                     </motion.li>
@@ -243,21 +251,21 @@ export default function Header() {
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5, delay: 0.4 }}
-              className="border-t border-white/10 px-6 pb-8 pt-6 sm:px-10"
+              className="border-t border-navy-950/10 px-6 pb-8 pt-6 sm:px-10"
             >
               <a
                 href={WHATSAPP_INQUIRY_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-[#25D366] px-6 text-base font-semibold text-white"
+                className="btn btn-whatsapp w-full"
               >
                 <MessageCircle size={20} />
                 Hire Tshewang on WhatsApp
               </a>
-              <p className="mt-4 text-center text-sm text-cream-100/60">
+              <p className="mt-4 text-center text-base text-navy-800">
                 {CONTACT.whatsappDisplay} · {CONTACT.email}
               </p>
-              <p className="mt-1 text-center text-xs uppercase tracking-[0.2em] text-gold-300/80">
+              <p className="mt-2 text-center text-sm font-semibold uppercase tracking-[0.18em] text-gold-600">
                 {TAGLINE}
               </p>
             </motion.div>

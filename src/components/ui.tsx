@@ -45,7 +45,7 @@ export function Eyebrow({
     <span className={`flex items-center gap-3 ${className}`}>
       <span className="prayer-flags" aria-hidden="true" />
       <span
-        className={`text-xs font-semibold uppercase tracking-[0.2em] ${
+        className={`text-[0.8125rem] font-semibold uppercase tracking-[0.2em] ${
           tone === "light" ? "text-gold-300" : "text-green-600"
         }`}
       >

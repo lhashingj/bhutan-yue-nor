@@ -22,13 +22,13 @@ const CATEGORY_DOT: Record<FestivalCategory, string> = {
 };
 
 const CATEGORY_BADGE: Record<FestivalCategory, string> = {
-  "Public Holiday": "bg-rose-500/15 text-rose-800",
+  "Public Holiday": "bg-rose-500/15 text-rose-800 dark:text-rose-200",
   Paro: "bg-green-600/15 text-green-700",
   Thimphu: "bg-navy-700/15 text-navy-800",
-  Punakha: "bg-gold-500/25 text-[#7a5a1c]",
-  Bumthang: "bg-teal-600/15 text-teal-800",
-  Phobjikha: "bg-blue-500/15 text-blue-800",
-  "East Bhutan": "bg-purple-500/15 text-purple-800",
+  Punakha: "bg-gold-500/25 text-[#7a5a1c] dark:text-gold-300",
+  Bumthang: "bg-teal-600/15 text-teal-800 dark:text-teal-200",
+  Phobjikha: "bg-blue-500/15 text-blue-800 dark:text-blue-200",
+  "East Bhutan": "bg-purple-500/15 text-purple-800 dark:text-purple-200",
 };
 
 const CATEGORY_BORDER: Record<FestivalCategory, string> = {
@@ -147,10 +147,10 @@ export default function FestivalCalendar() {
               type="button"
               onClick={() => setPlace(p)}
               aria-pressed={isOn}
-              className={`inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full border px-4 text-sm font-semibold transition-colors duration-200 ${
+              className={`inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full border px-4 text-base font-semibold transition-colors duration-200 ${
                 isOn
                   ? "border-navy-950 bg-navy-950 text-cream-50"
-                  : "border-navy-900/15 bg-white text-navy-800 hover:border-navy-900/40"
+                  : "border-navy-900/15 bg-white dark:bg-cream-100 text-navy-800 hover:border-navy-900/40"
               }`}
             >
               {p !== "All" && <span className={`h-2.5 w-2.5 rounded-full ${CATEGORY_DOT[p]}`} aria-hidden="true" />}
@@ -164,7 +164,7 @@ export default function FestivalCalendar() {
         <button
           type="button"
           onClick={() => jumpTo(upcoming.startDate)}
-          className="mt-5 flex min-h-11 items-start gap-2 py-2 text-left text-sm font-medium text-navy-800 underline-offset-4 hover:underline sm:items-center"
+          className="mt-5 flex min-h-11 items-start gap-2 py-2 text-left text-base font-medium text-navy-800 underline-offset-4 hover:underline sm:items-center"
         >
           <CalendarDays size={16} className="mt-0.5 shrink-0 text-gold-600 sm:mt-0" />
           <span>
@@ -175,7 +175,7 @@ export default function FestivalCalendar() {
       )}
 
       <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-[1fr_320px]">
-        <div className="overflow-hidden rounded-[1.25rem] border border-navy-900/10 bg-white shadow-sm">
+        <div className="overflow-hidden rounded-[1.25rem] border border-navy-900/10 bg-white dark:bg-cream-100 shadow-sm">
           <div className="flex items-center justify-between gap-3 border-b border-navy-900/10 px-3 py-3 sm:px-5">
             <button
               type="button"
@@ -200,7 +200,7 @@ export default function FestivalCalendar() {
 
           <div className="grid grid-cols-7 border-b border-navy-900/10 bg-cream-100">
             {WEEKDAYS.map((d) => (
-              <div key={d} className="py-2.5 text-center text-[11px] font-semibold uppercase tracking-wide text-navy-800/70">
+              <div key={d} className="py-2.5 text-center text-xs font-semibold uppercase tracking-wide text-navy-800/85">
                 <span className="sm:hidden">{d[0]}</span>
                 <span className="hidden sm:inline">{d}</span>
               </div>
@@ -225,12 +225,12 @@ export default function FestivalCalendar() {
                     <div
                       key={iso}
                       className={`relative min-h-[3.5rem] border-b border-r border-navy-900/5 p-1 [&:nth-child(7n)]:border-r-0 sm:min-h-[6.5rem] sm:p-2 ${
-                        inMonth ? "bg-white" : "bg-cream-50/70"
+                        inMonth ? "bg-white dark:bg-cream-100" : "bg-cream-50/70"
                       }`}
                     >
                       <span
                         className={`inline-flex h-7 w-7 items-center justify-center rounded-full text-xs font-medium ${
-                          isToday ? "bg-navy-950 text-cream-50" : inMonth ? "text-navy-900" : "text-navy-800/35"
+                          isToday ? "bg-navy-950 text-cream-50" : inMonth ? "text-navy-900" : "text-navy-800/80"
                         }`}
                       >
                         {date.getDate()}
@@ -255,7 +255,7 @@ export default function FestivalCalendar() {
                                 key={event.id}
                                 type="button"
                                 onClick={(e) => openEvents([event], e.currentTarget)}
-                                className={`truncate rounded-md px-1.5 py-1 text-left text-[11px] font-semibold leading-tight transition-opacity duration-200 hover:opacity-80 ${CATEGORY_BADGE[event.category]}`}
+                                className={`truncate rounded-md px-1.5 py-1 text-left text-xs font-semibold leading-tight transition-opacity duration-200 hover:opacity-80 ${CATEGORY_BADGE[event.category]}`}
                               >
                                 {event.title}
                               </button>
@@ -264,7 +264,7 @@ export default function FestivalCalendar() {
                               <button
                                 type="button"
                                 onClick={(e) => openEvents(dayEvents, e.currentTarget)}
-                                className="px-1.5 text-left text-[10px] font-medium text-navy-800/70 hover:underline"
+                                className="px-1.5 pointer-coarse:min-h-11 text-left text-xs font-medium text-navy-800/85 hover:underline"
                               >
                                 +{dayEvents.length - 2} more
                               </button>
@@ -281,14 +281,14 @@ export default function FestivalCalendar() {
         </div>
 
         <aside className="space-y-6">
-          <div className="rounded-[1.25rem] border border-navy-900/10 bg-white p-5 shadow-sm">
-            <h3 className="text-xs font-semibold uppercase tracking-[0.16em] text-navy-800/70">
+          <div className="rounded-[1.25rem] border border-navy-900/10 bg-white dark:bg-cream-100 p-5 shadow-sm">
+            <h3 className="text-xs font-semibold uppercase tracking-[0.16em] text-navy-800/85">
               {monthLabel}
               {place !== "All" ? ` · ${place}` : ""}
             </h3>
             <div className="mt-3 space-y-2.5">
               {monthEvents.length === 0 && (
-                <p className="text-sm text-navy-800/70">
+                <p className="text-base text-navy-800/85">
                   No listed events this month{place !== "All" ? ` in ${place}` : ""}.
                 </p>
               )}
@@ -300,24 +300,24 @@ export default function FestivalCalendar() {
                   className={`block min-h-11 w-full rounded-lg border-l-4 bg-cream-100/70 px-3 py-2.5 text-left transition-colors duration-200 hover:bg-cream-100 ${CATEGORY_BORDER[event.category]}`}
                 >
                   <span className="flex items-center justify-between gap-2">
-                    <span className="text-sm font-semibold text-navy-950">{event.title}</span>
+                    <span className="text-base font-semibold text-navy-950">{event.title}</span>
                     {event.type === "holiday" && (
-                      <span className="shrink-0 rounded-full bg-rose-600 px-1.5 py-0.5 text-[9px] font-bold text-white">PH</span>
+                      <span className="shrink-0 rounded-full bg-rose-600 px-1.5 py-0.5 text-[0.6875rem] font-bold text-white">PH</span>
                     )}
                   </span>
-                  <span className="text-xs text-navy-800/70">{event.dateLabel}</span>
+                  <span className="text-base text-navy-800/85">{event.dateLabel}</span>
                 </button>
               ))}
             </div>
           </div>
 
-          <div className="rounded-[1.25rem] border border-navy-900/10 bg-white p-5 shadow-sm">
-            <h3 className="text-xs font-semibold uppercase tracking-[0.16em] text-navy-800/70">Legend</h3>
+          <div className="rounded-[1.25rem] border border-navy-900/10 bg-white dark:bg-cream-100 p-5 shadow-sm">
+            <h3 className="text-xs font-semibold uppercase tracking-[0.16em] text-navy-800/85">Legend</h3>
             <ul className="mt-3 grid grid-cols-2 gap-x-3 gap-y-2">
               {FESTIVAL_CATEGORIES.map((cat) => (
                 <li key={cat} className="flex items-center gap-2">
                   <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${CATEGORY_DOT[cat]}`} />
-                  <span className="text-xs text-navy-800/80">{cat}</span>
+                  <span className="text-base text-navy-800/85">{cat}</span>
                 </li>
               ))}
             </ul>
@@ -328,7 +328,7 @@ export default function FestivalCalendar() {
       <EventDialog events={selected} onClose={closeEvents} />
 
       <div className="mt-10 rounded-[1.25rem] border border-navy-900/10 bg-cream-100 p-6 text-center sm:p-8">
-        <p className="mx-auto flex max-w-3xl items-start justify-center gap-2 text-sm font-medium text-navy-800/80 sm:items-center">
+        <p className="mx-auto flex max-w-3xl items-start justify-center gap-2 text-base font-medium text-navy-800/85 sm:items-center">
           <MapPin size={16} className="mt-0.5 shrink-0 text-gold-600 sm:mt-0" />
           Tshechu dates follow Bhutan&apos;s lunar calendar and are confirmed annually by the
           Department of Tourism. Dates above are best estimates — message Tshewang to confirm
@@ -340,7 +340,7 @@ export default function FestivalCalendar() {
           )}`}
           target="_blank"
           rel="noopener noreferrer"
-          className="mt-5 inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#25D366] px-6 text-sm font-semibold text-white shadow-md transition-transform duration-200 hover:-translate-y-0.5"
+          className="btn btn-whatsapp mt-5"
         >
           <MessageCircle size={18} />
           Confirm Dates on WhatsApp
@@ -389,7 +389,7 @@ function EventDialogPanel({ events, onClose }: { events: FestivalEvent[]; onClos
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
       transition={{ duration: 0.2 }}
-      className="fixed inset-0 z-[80] flex items-end justify-center bg-navy-950/70 p-0 backdrop-blur-sm sm:items-center sm:p-4"
+      className="fixed inset-0 z-[80] flex items-end overscroll-contain justify-center bg-navy-950/70 p-0 backdrop-blur-sm sm:items-center sm:p-4"
       onClick={onClose}
     >
       <motion.div
@@ -401,7 +401,7 @@ function EventDialogPanel({ events, onClose }: { events: FestivalEvent[]; onClos
         animate={{ opacity: 1, y: 0 }}
         exit={{ opacity: 0, y: 24 }}
         transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-        className="max-h-[85vh] w-full max-w-lg overflow-y-auto rounded-t-[1.5rem] bg-white p-6 shadow-2xl sm:rounded-[1.5rem] sm:p-8"
+        className="max-h-[85vh] w-full max-w-lg overflow-y-auto rounded-t-[1.5rem] bg-white dark:bg-cream-100 p-6 shadow-2xl sm:rounded-[1.5rem] sm:p-8"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-4">
@@ -422,15 +422,15 @@ function EventDialogPanel({ events, onClose }: { events: FestivalEvent[]; onClos
           {events.map((event) => (
             <article key={event.id}>
               <span
-                className={`inline-flex rounded-full px-3 py-1 text-[11px] font-semibold uppercase tracking-wide ${CATEGORY_BADGE[event.category]}`}
+                className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold uppercase tracking-wide ${CATEGORY_BADGE[event.category]}`}
               >
                 {event.category}
               </span>
               {events.length > 1 && (
                 <h3 className="mt-3 font-display text-xl font-semibold text-navy-950">{event.title}</h3>
               )}
-              <p className="mt-2 text-sm font-semibold text-navy-800/80">{event.dateLabel}</p>
-              <p className="mt-2 text-sm leading-relaxed text-navy-800/80">{event.description}</p>
+              <p className="mt-2 text-base font-semibold text-navy-800/85">{event.dateLabel}</p>
+              <p className="mt-2 text-base leading-relaxed text-navy-800/85">{event.description}</p>
               {event.type === "festival" && (
                 <a
                   href={`${WHATSAPP_BASE_URL}?text=${encodeURIComponent(
@@ -438,7 +438,7 @@ function EventDialogPanel({ events, onClose }: { events: FestivalEvent[]; onClos
                   )}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-full bg-[#25D366] px-5 text-sm font-semibold text-white"
+                  className="btn btn-whatsapp mt-4 min-h-11"
                 >
                   <MessageCircle size={16} />
                   Ask Tshewang about this festival

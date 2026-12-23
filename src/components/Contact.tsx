@@ -93,7 +93,7 @@ export default function Contact() {
   };
 
   return (
-    <section id="contact" aria-labelledby="contact-title" className="relative isolate overflow-hidden bg-navy-950 py-24 sm:py-32">
+    <section id="contact" aria-labelledby="contact-title" className="on-dark relative isolate overflow-hidden bg-navy-950 py-24 sm:py-32">
       <div className="absolute inset-0 -z-10">
         <Image
           src={galleryPhoto("terraced-hillside-village").image}
@@ -126,7 +126,7 @@ export default function Contact() {
                       <Icon size={20} />
                     </span>
                     <span>
-                      <span className="block text-[11px] font-semibold uppercase tracking-[0.16em] text-cream-100/65">
+                      <span className="block text-xs font-semibold uppercase tracking-[0.16em] text-cream-100/65">
                         {label}
                       </span>
                       <span className="mt-0.5 block text-base font-medium text-cream-50 [overflow-wrap:anywhere]">{value}</span>
@@ -158,7 +158,7 @@ export default function Contact() {
               )}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="mt-6 flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#25D366] px-6 text-sm font-semibold text-white shadow-lg transition-transform duration-200 hover:-translate-y-0.5"
+              className="btn btn-whatsapp mt-6 w-full shadow-lg"
             >
               <MessageCircle size={18} />
               Chat Instantly on WhatsApp
@@ -168,10 +168,10 @@ export default function Contact() {
           <Reveal delay={120} className="lg:col-span-7">
             <form
               onSubmit={handleSubmit}
-              className="rounded-[1.75rem] bg-cream-50 p-6 shadow-2xl shadow-navy-950/40 sm:p-10"
+              className="theme-scope rounded-[1.75rem] bg-cream-50 p-6 text-navy-950 shadow-2xl shadow-black/40 sm:p-10"
             >
               <p className="font-display text-2xl font-semibold text-navy-950">Send an inquiry</p>
-              <p className="mt-1 text-sm text-navy-800/70">Fields marked * are required.</p>
+              <p className="mt-1 text-base text-navy-800/85">Fields marked * are required.</p>
               <div className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2">
                 <Field label="Name" required>
                   <input
@@ -181,7 +181,7 @@ export default function Contact() {
                     autoComplete="name"
                     value={form.name}
                     onChange={handleChange("name")}
-                    placeholder="Your full name"
+                    placeholder="Your full name…"
                     className={inputClass}
                   />
                 </Field>
@@ -200,35 +200,43 @@ export default function Contact() {
                 <Field label="Preferred Travel Dates">
                   <input
                     type="text"
+                    name="dates"
+                    autoComplete="off"
                     value={form.dates}
                     onChange={handleChange("dates")}
-                    placeholder="e.g. 12–20 October 2027"
+                    placeholder="e.g. 12–20 October 2027…"
                     className={inputClass}
                   />
                 </Field>
                 <Field label="Group Size">
                   <input
                     type="text"
+                    name="groupSize"
+                    autoComplete="off"
                     value={form.groupSize}
                     onChange={handleChange("groupSize")}
-                    placeholder="e.g. 2 adults"
+                    placeholder="e.g. 2 adults…"
                     className={inputClass}
                   />
                 </Field>
                 <Field label="Special Interests" full>
                   <input
                     type="text"
+                    name="interests"
+                    autoComplete="off"
                     value={form.interests}
                     onChange={handleChange("interests")}
-                    placeholder="e.g. festivals, hiking, monasteries, photography"
+                    placeholder="e.g. festivals, hiking, monasteries…"
                     className={inputClass}
                   />
                 </Field>
                 <Field label="Message" full>
                   <textarea
+                    name="message"
+                    autoComplete="off"
                     value={form.message}
                     onChange={handleChange("message")}
-                    placeholder="Tell Tshewang about the trip you're dreaming of..."
+                    placeholder="Tell Tshewang about the trip you’re dreaming of…"
                     rows={4}
                     className={`${inputClass} resize-none`}
                   />
@@ -239,7 +247,7 @@ export default function Contact() {
                 <button
                   type="submit"
                   disabled={status === "sending"}
-                  className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-navy-950 px-7 text-sm font-semibold text-cream-50 transition-[background-color,transform] duration-200 hover:-translate-y-0.5 hover:bg-navy-800 disabled:cursor-not-allowed disabled:opacity-60"
+                  className="btn btn-primary disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   {status === "sending" ? (
                     <Loader2 size={17} className="animate-spin" />
@@ -252,7 +260,7 @@ export default function Contact() {
                 <button
                   type="button"
                   onClick={handleWhatsAppFallback}
-                  className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-navy-900/20 px-6 text-sm font-semibold text-navy-950 transition-colors duration-200 hover:bg-navy-950/5"
+                  className="btn border border-navy-950/25 text-navy-950 hover:bg-navy-950/5"
                 >
                   <MessageCircle size={17} />
                   Or Send via WhatsApp
@@ -261,13 +269,13 @@ export default function Contact() {
 
               <div aria-live="polite">
                 {status === "success" && (
-                  <p className="mt-4 flex items-center gap-2 text-sm font-medium text-green-700">
+                  <p className="mt-4 flex items-center gap-2 text-base font-medium text-green-700">
                     <CheckCircle2 size={16} className="shrink-0" />
                     Thank you — your inquiry has been emailed to Tshewang at {CONTACT.email}.
                   </p>
                 )}
                 {status === "error" && (
-                  <p className="mt-4 flex items-center gap-2 text-sm font-medium text-red-700">
+                  <p className="mt-4 flex items-center gap-2 text-base font-medium text-red-700">
                     <AlertCircle size={16} className="shrink-0" />
                     Something went wrong sending the email. Please try WhatsApp instead.
                   </p>
@@ -282,7 +290,7 @@ export default function Contact() {
 }
 
 const inputClass =
-  "min-h-12 w-full rounded-xl border border-navy-900/20 bg-white px-4 py-3 text-base sm:text-sm text-navy-950 placeholder:text-navy-800/40 outline-none transition-colors focus:border-gold-500 focus:ring-2 focus:ring-gold-400/30";
+  "min-h-12 w-full rounded-xl border border-navy-950/25 bg-white px-4 py-3 text-base text-navy-950 placeholder:text-navy-800/60 dark:bg-cream-100 outline-none transition-colors focus:border-gold-500 focus:ring-2 focus:ring-gold-400/30";
 
 function Field({
   label,
@@ -297,7 +305,7 @@ function Field({
 }) {
   return (
     <label className={`block ${full ? "sm:col-span-2" : ""}`}>
-      <span className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-navy-800/75">
+      <span className="mb-1.5 block text-[0.8125rem] font-semibold uppercase tracking-wide text-navy-800/85">
         {label}
         {required && <span className="text-gold-600"> *</span>}
       </span>

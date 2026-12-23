@@ -31,7 +31,7 @@ export default function Credentials() {
           <h2 id="credentials-title" className="mt-4 font-display text-4xl font-bold leading-tight text-navy-950 sm:text-5xl">
             Training &amp; Experience
           </h2>
-          <p className="mt-5 text-base leading-relaxed text-navy-800/80 sm:text-lg">
+          <p className="mt-5 text-base leading-relaxed text-navy-800/85 sm:text-lg">
             The training, the degree and the years on the road behind every temple visit and every
             day with Tshewang.
           </p>
@@ -39,7 +39,7 @@ export default function Credentials() {
             href={WHATSAPP_INQUIRY_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="mt-8 inline-flex min-h-12 items-center gap-2 rounded-full bg-navy-950 px-6 text-sm font-semibold text-cream-50 transition-[background-color,transform] duration-200 hover:-translate-y-0.5 hover:bg-navy-800"
+            className="btn btn-primary mt-8"
           >
             <MessageCircle size={18} />
             Ask Tshewang on WhatsApp
@@ -61,11 +61,11 @@ export default function Credentials() {
               >
                 <span className="h-2 w-2 rounded-full bg-gold-500" />
               </span>
-              <p className="font-display text-sm font-semibold uppercase tracking-[0.16em] text-gold-600">
+              <p className="font-display text-base font-semibold uppercase tracking-[0.16em] text-gold-600">
                 {item.year}
               </p>
               <h3 className="mt-1 font-display text-2xl font-semibold text-navy-950 sm:text-3xl">{item.title}</h3>
-              <p className="mt-2 text-base text-navy-800/75">{item.note}</p>
+              <p className="mt-2 text-base text-navy-800/85">{item.note}</p>
             </Reveal>
           ))}
         </ol>

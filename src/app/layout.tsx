@@ -6,6 +6,7 @@ import Footer from "@/components/Footer";
 import FloatingWhatsApp from "@/components/FloatingWhatsApp";
 import MotionProvider from "@/components/MotionProvider";
 import { BRAND_NAME, SITE_URL, TAGLINE } from "@/lib/constants";
+import { THEME_COLOR, THEME_SCRIPT } from "@/lib/theme";
 
 const playfair = Playfair_Display({
   variable: "--font-playfair",
@@ -49,7 +50,12 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#071627",
+  // Follows the device until a visitor picks a theme (see THEME_SCRIPT).
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: THEME_COLOR.light },
+    { media: "(prefers-color-scheme: dark)", color: THEME_COLOR.dark },
+  ],
+  colorScheme: "light dark",
 };
 
 /**
@@ -77,12 +83,13 @@ export default function RootLayout({
       suppressHydrationWarning
     >
       <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
         <script dangerouslySetInnerHTML={{ __html: REVEAL_SCRIPT }} />
       </head>
       <body className="flex min-h-full flex-col bg-cream-50 text-navy-950">
         <a
           href="#main"
-          className="sr-only z-[80] rounded-full bg-gold-400 px-5 py-3 font-semibold text-navy-950 focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
+          className="sr-only z-[80] rounded-full bg-gold-400 px-5 py-3 font-semibold text-ink-fixed focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
         >
           Skip to content
         </a>

@@ -66,7 +66,7 @@ export default function Experiences() {
               Four ways into Bhutan
             </h2>
           </div>
-          <p className="max-w-lg text-base leading-relaxed text-navy-800/80 lg:justify-self-end">
+          <p className="max-w-lg text-base leading-relaxed text-navy-800/85 lg:justify-self-end">
             Every journey is planned around what you love. Open a theme to see photographs from
             Tshewang&apos;s trips.
           </p>
@@ -83,7 +83,7 @@ export default function Experiences() {
                 onMouseEnter={() => setActive(i)}
                 onFocus={() => setActive(i)}
                 aria-label={`${panel.title}: see the photos`}
-                className={`group relative min-w-0 overflow-hidden rounded-[1.5rem] bg-navy-900 transition-[flex-grow] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                className={`on-dark group relative min-w-0 overflow-hidden rounded-[1.5rem] bg-deep transition-[flex-grow] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                   isActive ? "grow-[3.2]" : "grow"
                 } basis-0`}
               >
@@ -99,7 +99,7 @@ export default function Experiences() {
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-navy-950/85 via-navy-950/15 to-transparent" />
                 <div className="absolute inset-x-0 bottom-0 p-7">
-                  <span className="font-display text-sm text-gold-300">0{i + 1}</span>
+                  <span className="font-display text-base text-gold-300">0{i + 1}</span>
                   <h3
                     className={`mt-1 font-display font-semibold leading-tight text-cream-50 transition-[font-size] duration-300 ${
                       isActive ? "text-2xl xl:text-3xl" : "text-xl"
@@ -113,8 +113,8 @@ export default function Experiences() {
                     }`}
                   >
                     <div className="overflow-hidden">
-                      <p className="mt-3 max-w-md text-sm leading-relaxed text-cream-100/90">{panel.text}</p>
-                      <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-gold-300">
+                      <p className="mt-3 max-w-md text-base leading-relaxed text-cream-100/90">{panel.text}</p>
+                      <span className="mt-4 inline-flex items-center gap-1.5 text-base font-semibold text-gold-300">
                         See the photos
                         <ArrowUpRight size={16} className="transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
                       </span>
@@ -132,7 +132,7 @@ export default function Experiences() {
             const isOpen = openMobile === i;
             return (
               <Reveal as="li" key={panel.slug} delay={i * 70}>
-                <div className="relative overflow-hidden rounded-[1.25rem] bg-navy-900">
+                <div className="on-dark relative overflow-hidden rounded-[1.25rem] bg-deep">
                   <div
                     className={`relative transition-[height] duration-300 ${isOpen ? "h-[22rem]" : "h-28"}`}
                   >
@@ -154,7 +154,7 @@ export default function Experiences() {
                     className="on-dark absolute inset-x-0 top-0 flex h-28 items-end justify-between gap-4 px-5 pb-4 text-left"
                   >
                     <span>
-                      <span className="block font-display text-sm text-gold-300">0{i + 1}</span>
+                      <span className="block font-display text-base text-gold-300">0{i + 1}</span>
                       <span className="block font-display text-2xl font-semibold text-cream-50">{panel.title}</span>
                     </span>
                     <ChevronDown
@@ -167,10 +167,10 @@ export default function Experiences() {
                     hidden={!isOpen}
                     className="on-dark absolute inset-x-0 bottom-0 p-5"
                   >
-                    <p className="text-sm leading-relaxed text-cream-100/90">{panel.text}</p>
+                    <p className="text-base leading-relaxed text-cream-100/90">{panel.text}</p>
                     <Link
                       href={galleryHref(panel.slug)}
-                      className="mt-4 inline-flex min-h-11 items-center gap-1.5 rounded-full bg-cream-50 px-5 text-sm font-semibold text-navy-950"
+                      className="mt-4 inline-flex min-h-11 items-center gap-1.5 rounded-full bg-cream-50 px-5 text-base font-semibold text-navy-950"
                     >
                       See the photos
                       <ArrowUpRight size={16} />
