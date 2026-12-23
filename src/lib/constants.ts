@@ -22,25 +22,10 @@ export const CONTACT = {
   location: "Paro / Thimphu, Kingdom of Bhutan",
 };
 
-export const LICENSE = {
-  number: "CG161680",
-  /**
-   * Expiry printed on the licence card (DD-MM-YYYY). The site only shows it
-   * while it is still in the future, so a lapsed date is never advertised.
-   * Replace both values when the renewed card arrives.
-   */
-  expiry: "08-10-2026",
-  expiryISO: "2026-10-08",
-};
-
-export function isLicenseCurrent(now: Date = new Date()) {
-  return new Date(`${LICENSE.expiryISO}T23:59:59+06:00`) >= now;
-}
-
 export const NAV_LINKS = [
   { label: "About Tshewang", short: "About", href: "/#about", section: "about" },
   { label: "Guiding Services", short: "Services", href: "/#services", section: "services" },
-  { label: "License & Credentials", short: "Credentials", href: "/#credentials", section: "credentials" },
+  { label: "Credentials", short: "Credentials", href: "/#credentials", section: "credentials" },
   { label: "Gallery", short: "Gallery", href: "/gallery", section: "gallery" },
   { label: "Festival Calendar", short: "Festivals", href: "/festival-calendar", section: "festival-calendar" },
   { label: "Contact", short: "Contact", href: "/#contact", section: "contact" },

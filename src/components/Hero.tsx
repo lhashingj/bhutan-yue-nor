@@ -1,9 +1,11 @@
 import Image from "next/image";
-import { BadgeCheck, Clock3, GraduationCap, MessageCircle, ScrollText } from "lucide-react";
-import { LICENSE, WHATSAPP_INQUIRY_URL } from "@/lib/constants";
+import { Clock3, GraduationCap, MessageCircle, ScrollText } from "lucide-react";
+import { WHATSAPP_INQUIRY_URL } from "@/lib/constants";
+import { galleryPhoto } from "@/lib/gallery-data";
+
+const HERO = galleryPhoto("tigers-nest-monastery-cliff").image;
 
 const TRUST_ITEMS = [
-  { icon: BadgeCheck, label: `Dept. of Tourism Certified (License No. ${LICENSE.number})` },
   { icon: GraduationCap, label: "BA in History & Buddhism" },
   { icon: Clock3, label: "18+ Years Guiding Experience (Since 2008)" },
 ];
@@ -21,10 +23,11 @@ export default function Hero() {
       <div className="absolute inset-0 -z-10 overflow-hidden">
         <div className="hero-drift absolute inset-0 origin-[60%_45%]">
           <Image
-            src="/images/tigers-nest-monastery-cliff.jpg"
+            src={HERO}
             alt="Tiger's Nest Monastery built into a sheer cliff above a forested valley in Paro"
             fill
             preload
+            placeholder="blur"
             sizes="100vw"
             className="object-cover object-[62%_center]"
           />
@@ -80,7 +83,7 @@ export default function Hero() {
         </div>
 
         <div className="hero-line mt-10 flex items-end justify-between gap-6" style={line(820)}>
-          <ul className="grid flex-1 grid-cols-1 gap-x-8 gap-y-3 border-t border-cream-50/20 pr-16 pt-5 sm:grid-cols-3 sm:pr-0">
+          <ul className="grid flex-1 grid-cols-1 gap-x-8 gap-y-3 border-t border-cream-50/20 pr-16 pt-5 sm:max-w-2xl sm:grid-cols-2 sm:pr-0">
             {TRUST_ITEMS.map(({ icon: Icon, label }) => (
               <li key={label} className="flex items-center gap-3">
                 <Icon size={18} className="shrink-0 text-gold-300" aria-hidden="true" />

@@ -19,7 +19,7 @@ const inter = Inter({
 });
 
 const DESCRIPTION =
-  "Authentic cultural, spiritual, and customized private guiding services across Bhutan, led by Tshewang — Dept. of Tourism certified guide (License CG161680) with a BA in History and Buddhism and 18+ years of experience.";
+  "Authentic cultural, spiritual, and customized private guiding services across Bhutan, led by Tshewang — a guide with a BA in History and Buddhism and 18+ years of experience.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -34,8 +34,8 @@ export const metadata: Metadata = {
     images: [
       {
         url: "/images/tigers-nest-monastery-cliff.jpg",
-        width: 2560,
-        height: 1920,
+        width: 1200,
+        height: 900,
         alt: "Tiger's Nest Monastery built into a sheer cliff in Bhutan",
       },
     ],

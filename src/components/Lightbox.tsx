@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import Image from "next/image";
+import Image, { getImageProps } from "next/image";
 import { AnimatePresence, motion, type PanInfo } from "framer-motion";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import type { GalleryPhoto } from "@/lib/gallery-data";
@@ -24,6 +24,8 @@ export function useLightbox() {
 
   return { index, setIndex, open, close };
 }
+
+const VIEWER_SIZES = "100vw";
 
 export default function Lightbox({
   photos,
@@ -66,6 +68,18 @@ function Viewer({
   const [direction, setDirection] = useState(0);
   const photo = photos[index];
   const total = photos.length;
+
+  // Fetch only the photos on either side of this one, ready for the next swipe.
+  useEffect(() => {
+    if (total < 2) return;
+    [(index + 1) % total, (index - 1 + total) % total].forEach((i) => {
+      const { props } = getImageProps({ src: photos[i].image, alt: "", fill: true, sizes: VIEWER_SIZES });
+      const img = new window.Image();
+      img.sizes = props.sizes ?? "";
+      img.srcset = props.srcSet ?? "";
+      img.src = props.src;
+    });
+  }, [index, total, photos]);
 
   const go = useCallback(
     (delta: 1 | -1) => {
@@ -143,7 +157,7 @@ function Viewer({
       <div className="relative flex-1 overflow-hidden" onClick={onClose}>
         <AnimatePresence initial={false} custom={direction} mode="popLayout">
           <motion.div
-            key={photo.src}
+            key={photo.id}
             custom={direction}
             initial={{ opacity: 0, x: direction * 60 }}
             animate={{ opacity: 1, x: 0 }}
@@ -156,10 +170,13 @@ function Viewer({
             className="absolute inset-0 touch-pan-y px-2 sm:px-20"
           >
             <Image
-              src={photo.src}
+              src={photo.image}
               alt={photo.alt}
               fill
-              sizes="100vw"
+              placeholder="blur"
+              loading="eager"
+              fetchPriority="high"
+              sizes={VIEWER_SIZES}
               draggable={false}
               onClick={(e) => e.stopPropagation()}
               className="object-contain"

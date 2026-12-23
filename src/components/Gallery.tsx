@@ -5,23 +5,25 @@ import Link from "next/link";
 import { ArrowRight, Expand } from "lucide-react";
 import Lightbox, { useLightbox } from "@/components/Lightbox";
 import { Eyebrow, Reveal } from "@/components/ui";
-import { GALLERY_PHOTOS, type GalleryPhoto } from "@/lib/gallery-data";
+import { GALLERY_PHOTOS, galleryPhoto, type GalleryPhoto } from "@/lib/gallery-data";
+
+// Widths from the grid: 4 columns inside a 1216px container at the widest.
+const TALL = "(min-width: 1280px) 292px, (min-width: 1024px) 25vw, 50vw";
+const WIDE = "(min-width: 1280px) 600px, (min-width: 1024px) 50vw, 100vw";
 
 /** Eight strong photos and where each sits in the uneven grid. */
 const PICKS: { file: string; span: string; sizes: string; position?: string }[] = [
-  { file: "chorten-at-night", span: "row-span-2", sizes: "(min-width: 1024px) 25vw, 50vw" },
-  { file: "red-roofed-dzong-river-valley", span: "col-span-2", sizes: "(min-width: 1024px) 50vw, 100vw", position: "object-bottom" },
-  { file: "golden-langur-on-rocks", span: "row-span-2", sizes: "(min-width: 1024px) 25vw, 50vw" },
-  { file: "rice-terraces-farmhouse", span: "col-span-2", sizes: "(min-width: 1024px) 50vw, 100vw" },
-  { file: "dzong-courtyard-orange-gallery", span: "col-span-2", sizes: "(min-width: 1024px) 50vw, 100vw" },
-  { file: "guests-at-buddha-dordenma", span: "row-span-2", sizes: "(min-width: 1024px) 25vw, 50vw" },
-  { file: "misty-dzong-winding-road", span: "row-span-2", sizes: "(min-width: 1024px) 25vw, 50vw" },
-  { file: "white-chorten-in-mist", span: "col-span-2", sizes: "(min-width: 1024px) 50vw, 100vw" },
+  { file: "chorten-at-night", span: "row-span-2", sizes: TALL },
+  { file: "red-roofed-dzong-river-valley", span: "col-span-2", sizes: WIDE, position: "object-bottom" },
+  { file: "golden-langur-on-rocks", span: "row-span-2", sizes: TALL },
+  { file: "rice-terraces-farmhouse", span: "col-span-2", sizes: WIDE },
+  { file: "dzong-courtyard-orange-gallery", span: "col-span-2", sizes: WIDE },
+  { file: "guests-at-buddha-dordenma", span: "row-span-2", sizes: TALL },
+  { file: "misty-dzong-winding-road", span: "row-span-2", sizes: TALL },
+  { file: "white-chorten-in-mist", span: "col-span-2", sizes: WIDE },
 ];
 
-const PHOTOS: GalleryPhoto[] = PICKS.map(
-  (p) => GALLERY_PHOTOS.find((g) => g.src === `/images/${p.file}.jpg`)!
-);
+const PHOTOS: GalleryPhoto[] = PICKS.map((p) => galleryPhoto(p.file));
 
 export default function Gallery() {
   const { index, setIndex, open, close } = useLightbox();
@@ -50,7 +52,7 @@ export default function Gallery() {
 
         <ul className="mt-12 grid grid-flow-dense auto-rows-[9.5rem] grid-cols-2 gap-3 sm:auto-rows-[12rem] sm:gap-4 lg:grid-cols-4 lg:auto-rows-[14rem]">
           {PHOTOS.map((photo, i) => (
-            <Reveal as="li" key={photo.src} delay={(i % 4) * 70} className={PICKS[i].span}>
+            <Reveal as="li" key={photo.id} delay={(i % 4) * 50} className={PICKS[i].span}>
               <button
                 type="button"
                 onClick={(e) => open(i, e.currentTarget)}
@@ -58,9 +60,10 @@ export default function Gallery() {
                 className="group relative block h-full w-full overflow-hidden rounded-2xl bg-navy-900"
               >
                 <Image
-                  src={photo.src}
+                  src={photo.image}
                   alt={photo.alt}
                   fill
+                  placeholder="blur"
                   sizes={PICKS[i].sizes}
                   className={`object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105 ${PICKS[i].position ?? ""}`}
                 />

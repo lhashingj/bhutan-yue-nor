@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Image from "next/image";
 import { Eyebrow, Reveal } from "@/components/ui";
+import { galleryPhoto } from "@/lib/gallery-data";
 import { MessageCircle, Mail, MapPin, Send, Loader2, CheckCircle2, AlertCircle } from "lucide-react";
 import { CONTACT, WHATSAPP_BASE_URL } from "@/lib/constants";
 
@@ -95,9 +96,10 @@ export default function Contact() {
     <section id="contact" aria-labelledby="contact-title" className="relative isolate overflow-hidden bg-navy-950 py-24 sm:py-32">
       <div className="absolute inset-0 -z-10">
         <Image
-          src="/images/terraced-hillside-village.jpg"
+          src={galleryPhoto("terraced-hillside-village").image}
           alt=""
           fill
+          placeholder="blur"
           sizes="100vw"
           className="object-cover"
         />

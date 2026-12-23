@@ -5,6 +5,7 @@ import Image from "next/image";
 import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import CountUp from "@/components/CountUp";
 import { Eyebrow, Reveal } from "@/components/ui";
+import { galleryPhoto } from "@/lib/gallery-data";
 import { BRAND_NAME } from "@/lib/constants";
 
 const HIGHLIGHTS = [
@@ -38,9 +39,10 @@ export default function About() {
           >
             <motion.div style={{ y }} className="absolute inset-x-0 -top-[9%] h-[118%]">
               <Image
-                src="/images/guide-traditional-gho-suspension-bridge.jpg"
+                src={galleryPhoto("guide-traditional-gho-suspension-bridge").image}
                 alt="Tshewang, owner and lead guide, in a traditional gho on a long suspension bridge in Bhutan"
                 fill
+                placeholder="blur"
                 sizes="(min-width: 1024px) 680px, 94vw"
                 className="object-cover"
               />

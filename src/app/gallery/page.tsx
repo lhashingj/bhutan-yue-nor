@@ -3,14 +3,14 @@ import type { Metadata } from "next";
 import FullGallery from "@/components/FullGallery";
 import PageBanner from "@/components/PageBanner";
 import { BRAND_NAME } from "@/lib/constants";
-import { GALLERY_PHOTOS, isGalleryCategory } from "@/lib/gallery-data";
+import { GALLERY_PHOTOS, galleryPhoto, isGalleryCategory } from "@/lib/gallery-data";
 
 export const metadata: Metadata = {
   title: `Photo Gallery | ${BRAND_NAME}`,
   description: `Browse the full photo gallery of ${BRAND_NAME} — dzongs, temples, festivals, wildlife, rivers and villages across Bhutan, with guided journeys led by Tshewang.`,
   openGraph: {
     title: `Photo Gallery | ${BRAND_NAME}`,
-    images: ["/images/dzong-courtyard-lookup-1.jpg"],
+    images: ["/images/tigers-nest-monastery-cliff.jpg"],
   },
 };
 
@@ -27,7 +27,7 @@ export default async function GalleryPage({
       <PageBanner
         eyebrow="Full Gallery"
         title="Glimpses of Bhutan"
-        image="/images/dzong-courtyard-lookup-1.jpg"
+        image={galleryPhoto("dzong-courtyard-lookup-1").image}
         imageAlt="Looking up at the tiered, carved rooftops of a dzong courtyard"
       >
         <p>

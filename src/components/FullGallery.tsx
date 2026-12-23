@@ -119,7 +119,7 @@ export default function FullGallery({ initialCategory }: { initialCategory: Filt
           <AnimatePresence initial={false} mode="popLayout">
             {photos.map((photo, i) => (
               <motion.li
-                key={photo.src}
+                key={photo.id}
                 layout
                 initial={{ opacity: 0, scale: 0.96 }}
                 animate={{ opacity: 1, scale: 1 }}
@@ -134,13 +134,14 @@ export default function FullGallery({ initialCategory }: { initialCategory: Filt
                   className="group relative block h-full w-full overflow-hidden rounded-xl bg-navy-900 text-left"
                 >
                   <Image
-                    src={photo.src}
+                    src={photo.image}
                     alt={photo.alt}
                     fill
+                    placeholder="blur"
                     sizes={
                       photoShape(photo) === "wide"
-                        ? "(min-width: 1024px) 50vw, (min-width: 640px) 66vw, 100vw"
-                        : "(min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw"
+                        ? "(min-width: 1280px) 600px, (min-width: 1024px) 50vw, (min-width: 640px) 66vw, 100vw"
+                        : "(min-width: 1280px) 292px, (min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw"
                     }
                     className="object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105"
                   />

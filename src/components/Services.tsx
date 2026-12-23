@@ -4,30 +4,31 @@ import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { AnimatePresence, motion } from "framer-motion";
 import { Eyebrow, Reveal, Weave } from "@/components/ui";
+import { galleryPhoto } from "@/lib/gallery-data";
 
 const SERVICES = [
   {
     title: "Personalized Itinerary Planning",
     text: "Your daily route, festival schedules, and site visits are tailored around your interests before you even arrive in Bhutan.",
-    image: "/images/misty-dzong-winding-road.jpg",
+    image: galleryPhoto("misty-dzong-winding-road").image,
     alt: "A dzong above a winding mountain road on a misty day",
   },
   {
     title: "Cultural & Spiritual Interpretation",
     text: "In-depth explanation of Buddhist history, sacred art, and local customs — informed by a BA in History and Buddhism.",
-    image: "/images/dzong-courtyard-orange-gallery.jpg",
+    image: galleryPhoto("dzong-courtyard-orange-gallery").image,
     alt: "A man in a gho crossing a dzong courtyard beneath a carved gallery",
   },
   {
     title: "On-the-Ground Logistics Support",
     text: "Assistance with local transportation, farmstay arrangements, and traditional dining options throughout your journey.",
-    image: "/images/rice-terraces-farmhouse.jpg",
+    image: galleryPhoto("rice-terraces-farmhouse").image,
     alt: "Green rice terraces and a farmhouse in a Bhutanese valley",
   },
   {
     title: "Private & Group Guiding",
     text: "Custom guidance for solo travelers, couples, families, or small groups — never a fixed, one-size-fits-all package.",
-    image: "/images/guests-at-buddha-dordenma.jpg",
+    image: galleryPhoto("guests-at-buddha-dordenma").image,
     alt: "Five guests at the foot of the Buddha Dordenma statue",
   },
 ];
@@ -84,14 +85,14 @@ export default function Services() {
             <div className="sticky top-28 aspect-[4/5] overflow-hidden rounded-[1.75rem] bg-navy-900">
               <AnimatePresence initial={false}>
                 <motion.div
-                  key={current.image}
+                  key={current.alt}
                   initial={{ opacity: 0, scale: 1.04 }}
                   animate={{ opacity: 1, scale: 1 }}
                   exit={{ opacity: 0 }}
                   transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
                   className="absolute inset-0"
                 >
-                  <Image src={current.image} alt={current.alt} fill sizes="560px" className="object-cover" />
+                  <Image src={current.image} alt={current.alt} fill placeholder="blur" sizes="(min-width: 1280px) 560px, 45vw" className="object-cover" />
                 </motion.div>
               </AnimatePresence>
               <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-navy-950/80 to-transparent p-6">
@@ -116,7 +117,7 @@ export default function Services() {
                 >
                   <Reveal delay={i * 60} className="w-full py-8 lg:py-10">
                     <div className="relative mb-6 aspect-[16/10] overflow-hidden rounded-2xl lg:hidden">
-                      <Image src={service.image} alt={service.alt} fill sizes="(min-width: 640px) 90vw, 100vw" className="object-cover" />
+                      <Image src={service.image} alt={service.alt} fill placeholder="blur" sizes="(min-width: 640px) 90vw, 100vw" className="object-cover" />
                     </div>
                     <button
                       type="button"

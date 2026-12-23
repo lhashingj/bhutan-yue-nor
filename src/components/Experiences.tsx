@@ -1,17 +1,17 @@
 "use client";
 
 import { useState } from "react";
-import Image from "next/image";
+import Image, { type StaticImageData } from "next/image";
 import Link from "next/link";
 import { ArrowUpRight, ChevronDown } from "lucide-react";
 import { Eyebrow, Reveal } from "@/components/ui";
-import type { GalleryCategorySlug } from "@/lib/gallery-data";
+import { galleryPhoto, type GalleryCategorySlug } from "@/lib/gallery-data";
 
 type Panel = {
   slug: GalleryCategorySlug;
   title: string;
   text: string;
-  image: string;
+  image: StaticImageData;
   alt: string;
   position?: string;
 };
@@ -21,7 +21,7 @@ const PANELS: Panel[] = [
     slug: "festivals",
     title: "Festivals",
     text: "Tsechu crowds in their finest dress, masked dances in dzong courtyards, and a trip timed around the festival calendar.",
-    image: "/images/bhutanese-tsechu-festival.jpg",
+    image: galleryPhoto("bhutanese-tsechu-festival").image,
     alt: "Families in traditional dress crowding a courtyard at a tsechu festival",
     position: "object-[50%_40%]",
   },
@@ -29,14 +29,14 @@ const PANELS: Panel[] = [
     slug: "dzongs",
     title: "Dzongs & Temples",
     text: "Fortress-monasteries, cliffside temples and chortens, explained by a guide with a BA in History and Buddhism.",
-    image: "/images/dzong-covered-bridge-river.jpg",
+    image: galleryPhoto("dzong-covered-bridge-river").image,
     alt: "A dzong and its covered wooden bridge over a river",
   },
   {
     slug: "wildlife",
     title: "Wildlife & Nature",
     text: "Golden langurs, hornbills, takin and big cats, blossom in the orchards and the snow peaks seen from the high passes.",
-    image: "/images/golden-langur-on-rocks.jpg",
+    image: galleryPhoto("golden-langur-on-rocks").image,
     alt: "A golden langur sitting among sunlit rocks",
     position: "object-[50%_30%]",
   },
@@ -44,7 +44,7 @@ const PANELS: Panel[] = [
     slug: "rivers",
     title: "Rivers & Villages",
     text: "Rafting, long suspension bridges, rice terraces and farm villages along Bhutan's river valleys.",
-    image: "/images/guests-rafting-yellow-raft.jpg",
+    image: galleryPhoto("guests-rafting-yellow-raft").image,
     alt: "Guests in helmets and life jackets waving from a yellow raft",
     position: "object-[50%_35%]",
   },
@@ -91,7 +91,8 @@ export default function Experiences() {
                   src={panel.image}
                   alt={panel.alt}
                   fill
-                  sizes="(min-width: 1024px) 760px, 1px"
+                  placeholder="blur"
+                  sizes="(min-width: 1280px) 620px, (min-width: 1024px) 50vw, 100vw"
                   className={`object-cover transition-transform duration-700 ${panel.position ?? ""} ${
                     isActive ? "scale-100" : "scale-110"
                   }`}
@@ -139,6 +140,7 @@ export default function Experiences() {
                       src={panel.image}
                       alt={panel.alt}
                       fill
+                      placeholder="blur"
                       sizes="(min-width: 640px) 90vw, 100vw"
                       className={`object-cover ${panel.position ?? ""}`}
                     />

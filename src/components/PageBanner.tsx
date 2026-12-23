@@ -1,4 +1,4 @@
-import Image from "next/image";
+import Image, { type StaticImageData } from "next/image";
 import type { ReactNode } from "react";
 import BannerVideo from "@/components/BannerVideo";
 
@@ -33,7 +33,7 @@ export default function PageBanner(
     title: string;
     children?: ReactNode;
   } & (
-    | { image: string; imageAlt: string; imagePosition?: string; videoSlug?: never; videoAlt?: never }
+    | { image: StaticImageData; imageAlt: string; imagePosition?: string; videoSlug?: never; videoAlt?: never }
     | { videoSlug: string; videoAlt: string; image?: never; imageAlt?: never; imagePosition?: never }
   )
 ) {
@@ -48,7 +48,7 @@ export default function PageBanner(
               {children}
             </BannerText>
           </div>
-          <div className="hero-line lg:col-span-6" style={line(380)}>
+          <div className="lg:col-span-6">
             <div className="relative aspect-video overflow-hidden rounded-[1.5rem] bg-navy-900 shadow-2xl shadow-black/40 ring-1 ring-cream-50/10">
               <BannerVideo slug={props.videoSlug} alt={props.videoAlt} />
             </div>
@@ -59,7 +59,7 @@ export default function PageBanner(
   }
 
   const { image, imageAlt, imagePosition } = props as {
-    image: string;
+    image: StaticImageData;
     imageAlt: string;
     imagePosition?: string;
   };
@@ -72,6 +72,7 @@ export default function PageBanner(
           alt={imageAlt}
           fill
           preload
+          placeholder="blur"
           sizes="100vw"
           className={`object-cover ${imagePosition ?? "object-center"}`}
         />

@@ -9,7 +9,7 @@ export const metadata: Metadata = {
     "Bhutan's festival and public holiday calendar for 2026-2027 — Tshechus in Paro, Thimphu, Punakha, and Bumthang, plus the Black-Necked Crane Festival, guided by Tshewang.",
   openGraph: {
     title: `Festival Calendar | ${BRAND_NAME}`,
-    images: ["/images/bhutanese-tsechu-festival.jpg"],
+    images: ["/images/tigers-nest-monastery-cliff.jpg"],
   },
 };
 

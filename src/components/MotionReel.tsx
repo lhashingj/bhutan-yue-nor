@@ -11,6 +11,24 @@ export default function MotionReel() {
   const drag = useRef({ active: false, startX: 0, startScroll: 0, moved: false });
   const [edges, setEdges] = useState({ start: true, end: false });
   const reduceMotion = useReducedMotion();
+  const [rowNear, setRowNear] = useState(false);
+
+  // Posters are only fetched once the row is close to the screen.
+  useEffect(() => {
+    const el = scrollerRef.current;
+    if (!el) return;
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setRowNear(true);
+          io.disconnect();
+        }
+      },
+      { rootMargin: "500px 0px" }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
 
   const updateEdges = () => {
     const el = scrollerRef.current;
@@ -65,7 +83,7 @@ export default function MotionReel() {
         <Reveal className="max-w-xl">
           <Eyebrow tone="light">Bhutan in Motion</Eyebrow>
           <h2 id="motion-title" className="mt-4 font-display text-4xl font-bold text-cream-50 sm:text-5xl">
-            Twelve seconds at a time
+            Short films from the road
           </h2>
           <p className="mt-4 text-base leading-relaxed text-cream-100/70">
             Festival courtyards, rice fields under cloud and the wildlife of the forest, filmed on
@@ -111,7 +129,7 @@ export default function MotionReel() {
         className="no-scrollbar mt-12 flex cursor-grab snap-x snap-mandatory scroll-px-4 gap-4 overflow-x-auto overscroll-x-contain px-4 pb-4 select-none sm:scroll-px-6 sm:gap-6 sm:px-6 lg:scroll-px-[max(2rem,calc((100vw-80rem)/2+2rem))] lg:px-[max(2rem,calc((100vw-80rem)/2+2rem))]"
       >
         {MOTION_VIDEOS.map((video, i) => (
-          <ReelCard key={video.slug} video={video} index={i} reduceMotion={!!reduceMotion} />
+          <ReelCard key={video.slug} video={video} index={i} reduceMotion={!!reduceMotion} posterReady={rowNear} />
         ))}
       </div>
     </section>
@@ -122,10 +140,12 @@ function ReelCard({
   video,
   index,
   reduceMotion,
+  posterReady,
 }: {
   video: MotionVideo;
   index: number;
   reduceMotion: boolean;
+  posterReady: boolean;
 }) {
   const ref = useRef<HTMLVideoElement>(null);
   const [near, setNear] = useState(false);
@@ -186,7 +206,7 @@ function ReelCard({
         <video
           ref={ref}
           src={near ? videoSrc(video.slug) : undefined}
-          poster={posterSrc(video.slug)}
+          poster={posterReady ? posterSrc(video.slug) : undefined}
           muted
           loop
           playsInline
