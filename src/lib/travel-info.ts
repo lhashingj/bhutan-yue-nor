@@ -89,7 +89,7 @@ export const FACTS: Fact[] = [
   },
   {
     title: "Sustainable Development Fee",
-    text: "Paid with your visa application. The Tourism Council of Bhutan's visa page states US$100 per adult per day, with concessionary rates for children. Fee rules change, so Tshewang confirms the amount for your dates.",
+    text: "Paid with your visa application. The Tourism Council of Bhutan's visa page states US$100 per adult per day, with concessionary rates for children. Fee rules can change, so Tshewang will confirm the amount when you plan your dates.",
     link: SOURCES.visa,
   },
   {
@@ -114,7 +114,7 @@ export const FAQS: Faq[] = [
   },
   {
     q: "What is the Sustainable Development Fee?",
-    a: "It is a daily fee paid as part of the visa application. The Tourism Council of Bhutan's visa page states US$100 per day for each adult, with concessionary rates for children. The Department of Tourism sets the fee rules, which have changed over time. We could not open its fee page on 24 December 2026 to cross-check, so Tshewang will confirm the current amount for your dates.",
+    a: "It is a daily fee paid as part of the visa application. The Tourism Council of Bhutan's visa page states US$100 per day for each adult, with concessionary rates for children. The Department of Tourism sets the fee rules, which have changed over time, so Tshewang will confirm the amount when you plan your dates.",
     links: [SOURCES.visa, SOURCES.dot],
   },
   {
