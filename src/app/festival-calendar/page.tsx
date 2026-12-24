@@ -2,16 +2,16 @@ import type { Metadata } from "next";
 import FestivalCalendar from "@/components/FestivalCalendar";
 import PageBanner from "@/components/PageBanner";
 import { BRAND_NAME } from "@/lib/constants";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
+  path: "/festival-calendar",
   title: `Festival Calendar | ${BRAND_NAME}`,
   description:
-    "Bhutan's festival and public holiday calendar for 2026-2027 — Tshechus in Paro, Thimphu, Punakha, and Bumthang, plus the Black-Necked Crane Festival, guided by Tshewang.",
-  openGraph: {
-    title: `Festival Calendar | ${BRAND_NAME}`,
-    images: ["/images/tigers-nest-monastery-cliff.jpg"],
-  },
-};
+    "Bhutan's festival and public holiday calendar for 2026 and 2027: Tshechus in Thimphu, Paro and Punakha, the Black-Necked Crane Festival and more, with dates marked when still to be confirmed.",
+  image: "/share/festival-calendar.jpg",
+  imageAlt: "Dancers at a Bhutanese tsechu festival",
+});
 
 export default function FestivalCalendarPage() {
   return (

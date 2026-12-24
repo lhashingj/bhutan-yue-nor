@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import Image from "next/image";
 import { Clock3, GraduationCap, MessageCircle, ScrollText } from "lucide-react";
 import { WHATSAPP_INQUIRY_URL } from "@/lib/constants";
@@ -40,7 +41,7 @@ export default function Hero() {
       <div className="mx-auto w-full max-w-7xl px-4 pb-10 pt-32 sm:px-6 sm:pb-12 lg:px-8 lg:pb-14">
         <div className="max-w-3xl">
           <p
-            className="hero-line inline-flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.16em] text-gold-300 sm:text-[0.8125rem] sm:tracking-[0.22em]"
+            className="hero-line inline-flex items-center gap-3 text-[0.8125rem] font-semibold uppercase tracking-[0.16em] text-gold-300 sm:text-[0.8125rem] sm:tracking-[0.22em]"
             style={line(0)}
           >
             <span className="prayer-flags" aria-hidden="true" />
@@ -49,9 +50,13 @@ export default function Hero() {
 
           <h1 className="mt-5 font-display text-[2.5rem] font-bold leading-[1.08] text-cream-50 sm:text-6xl">
             {HEADLINE.map((text, i) => (
-              <span key={text} className="hero-line block" style={line(120 + i * 140)}>
-                {text}
-              </span>
+              <Fragment key={text}>
+                <span className="hero-line block" style={line(120 + i * 140)}>
+                  {text}
+                </span>
+                {/* Real space between the stacked lines, so screen readers and Google read "Discover Bhutan with ..." */}
+                {i < HEADLINE.length - 1 ? " " : null}
+              </Fragment>
             ))}
           </h1>
 

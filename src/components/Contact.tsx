@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Image from "next/image";
 import { Eyebrow, Reveal } from "@/components/ui";
 import { galleryPhoto } from "@/lib/gallery-data";
@@ -29,6 +29,19 @@ const DETAILS = [
 ];
 
 type Status = "idle" | "sending" | "success" | "error";
+type Errors = { name?: string; email?: string };
+
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+function validate(form: { name: string; email: string }, needEmail: boolean): Errors {
+  const errors: Errors = {};
+  if (!form.name.trim()) errors.name = "Please enter your name.";
+  if (needEmail) {
+    if (!form.email.trim()) errors.email = "Please enter your email so Tshewang can reply.";
+    else if (!EMAIL_PATTERN.test(form.email.trim())) errors.email = "That email address looks incomplete. Please check it, for example you@example.com.";
+  }
+  return errors;
+}
 
 export default function Contact() {
   const [form, setForm] = useState({
@@ -40,14 +53,29 @@ export default function Contact() {
     message: "",
   });
   const [status, setStatus] = useState<Status>("idle");
+  const [errors, setErrors] = useState<Errors>({});
+  const formRef = useRef<HTMLFormElement>(null);
+
+  /** Shows the errors and moves focus to the first field that needs fixing. Returns true when all is well. */
+  const check = (needEmail: boolean) => {
+    const found = validate(form, needEmail);
+    setErrors(found);
+    const first = found.name ? "name" : found.email ? "email" : null;
+    if (first) formRef.current?.querySelector<HTMLElement>(`[name="${first}"]`)?.focus();
+    return !first;
+  };
 
   const handleChange =
     (field: keyof typeof form) =>
     (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
-      setForm((prev) => ({ ...prev, [field]: e.target.value }));
+      {
+        setForm((prev) => ({ ...prev, [field]: e.target.value }));
+        if (field === "name" || field === "email") setErrors((prev) => ({ ...prev, [field]: undefined }));
+      };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!check(true)) return;
     setStatus("sending");
 
     try {
@@ -67,7 +95,9 @@ export default function Contact() {
         }),
       });
 
-      if (!res.ok) throw new Error("Request failed");
+      // FormSubmit answers 200 with success "false" when the form has not been activated yet.
+      const data = await res.json().catch(() => null);
+      if (!res.ok || !data || data.success === false || data.success === "false") throw new Error("Request failed");
 
       setStatus("success");
       setForm({ name: "", email: "", dates: "", groupSize: "", interests: "", message: "" });
@@ -77,11 +107,12 @@ export default function Contact() {
   };
 
   const handleWhatsAppFallback = () => {
+    if (!check(false)) return;
     const lines = [
       "Hello Tshewang, I would like to plan a trip to Bhutan.",
       "",
       `Name: ${form.name}`,
-      `Email: ${form.email}`,
+      form.email && `Email: ${form.email}`,
       form.dates && `Preferred Travel Dates: ${form.dates}`,
       form.groupSize && `Group Size: ${form.groupSize}`,
       form.interests && `Special Interests: ${form.interests}`,
@@ -167,15 +198,20 @@ export default function Contact() {
 
           <Reveal delay={120} className="lg:col-span-7">
             <form
+              ref={formRef}
+              noValidate
               onSubmit={handleSubmit}
               className="theme-scope rounded-[1.75rem] bg-cream-50 p-6 text-navy-950 shadow-2xl shadow-black/40 sm:p-10"
             >
               <p className="font-display text-2xl font-semibold text-navy-950">Send an inquiry</p>
               <p className="mt-1 text-base text-navy-800/85">Fields marked * are required.</p>
               <div className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2">
-                <Field label="Name" required>
+                <Field label="Name" required error={errors.name} id="name">
                   <input
                     required
+                    id="field-name"
+                    aria-invalid={errors.name ? true : undefined}
+                    aria-describedby={errors.name ? "error-name" : undefined}
                     type="text"
                     name="name"
                     autoComplete="name"
@@ -185,9 +221,12 @@ export default function Contact() {
                     className={inputClass}
                   />
                 </Field>
-                <Field label="Email" required>
+                <Field label="Email" required error={errors.email} id="email">
                   <input
                     required
+                    id="field-email"
+                    aria-invalid={errors.email ? true : undefined}
+                    aria-describedby={errors.email ? "error-email" : undefined}
                     type="email"
                     name="email"
                     autoComplete="email"
@@ -267,17 +306,26 @@ export default function Contact() {
                 </button>
               </div>
 
-              <div aria-live="polite">
+              <div role="status" aria-live="polite">
                 {status === "success" && (
-                  <p className="mt-4 flex items-center gap-2 text-base font-medium text-green-700">
-                    <CheckCircle2 size={16} className="shrink-0" />
-                    Thank you — your inquiry has been emailed to Tshewang at {CONTACT.email}.
+                  <p className="mt-4 flex items-start gap-2 rounded-xl bg-green-50 p-4 text-base font-medium text-green-800 dark:bg-green-950/40 dark:text-green-300">
+                    <CheckCircle2 size={20} className="mt-0.5 shrink-0" aria-hidden="true" />
+                    <span>
+                      Thank you. Your inquiry has been sent to Tshewang. He will reply to the email
+                      address you gave.
+                    </span>
                   </p>
                 )}
+              </div>
+              <div role="alert">
                 {status === "error" && (
-                  <p className="mt-4 flex items-center gap-2 text-base font-medium text-red-700">
-                    <AlertCircle size={16} className="shrink-0" />
-                    Something went wrong sending the email. Please try WhatsApp instead.
+                  <p className="mt-4 flex items-start gap-2 rounded-xl bg-red-50 p-4 text-base font-medium text-red-800 dark:bg-red-950/40 dark:text-red-300">
+                    <AlertCircle size={20} className="mt-0.5 shrink-0" aria-hidden="true" />
+                    <span>
+                      Sorry, your inquiry could not be sent by email. Nothing was lost: please press
+                      &ldquo;Or Send via WhatsApp&rdquo; to send the same details, or email{" "}
+                      <a className="underline" href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a>.
+                    </span>
                   </p>
                 )}
               </div>
@@ -297,11 +345,15 @@ function Field({
   children,
   required,
   full,
+  error,
+  id,
 }: {
   label: string;
   children: React.ReactNode;
   required?: boolean;
   full?: boolean;
+  error?: string;
+  id?: string;
 }) {
   return (
     <label className={`block ${full ? "sm:col-span-2" : ""}`}>
@@ -310,6 +362,12 @@ function Field({
         {required && <span className="text-gold-600"> *</span>}
       </span>
       {children}
+      {error && (
+        <span id={`error-${id}`} className="mt-1.5 flex items-start gap-1.5 text-base font-medium text-red-700 dark:text-red-300">
+          <AlertCircle size={16} className="mt-1 shrink-0" aria-hidden="true" />
+          {error}
+        </span>
+      )}
     </label>
   );
 }

@@ -411,3 +411,11 @@ html[data-theme="dark"] .theme-sun {
 html[data-theme="dark"] .theme-moon {
   display: none;
 }
+
+/* FAQ: the plus turns into a minus when open. */
+.faq[open] .faq-icon {
+  transform: rotate(45deg);
+}
+.faq-icon {
+  transition: transform 0.2s ease;
+}

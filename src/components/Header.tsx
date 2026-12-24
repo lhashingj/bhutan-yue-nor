@@ -128,14 +128,14 @@ export default function Header() {
             <span className="flex flex-col leading-none">
               <span className={`font-display text-xl font-semibold tracking-wide sm:text-2xl ${ink}`}>
                 {BRAND_SHORT}
-              </span>
+              </span>{" "}
               <span className={`mt-1 text-xs font-semibold uppercase tracking-[0.2em] ${solid ? "text-gold-600" : "text-gold-300"}`}>
                 Tours and Travel
               </span>
             </span>
           </Link>
 
-          <nav aria-label="Main" className="hidden items-center gap-1 lg:ml-auto lg:flex">
+          <nav aria-label="Main" className="hidden items-center gap-1 xl:ml-auto xl:flex">
             {NAV_LINKS.map((link) => {
               const active = isActive(link);
               return (
@@ -143,7 +143,7 @@ export default function Header() {
                   key={link.href}
                   href={link.href}
                   aria-current={active ? (link.href.startsWith("/#") ? "location" : "page") : undefined}
-                  className={`relative inline-flex min-h-11 items-center rounded-full px-3 text-[0.9375rem] font-medium transition-colors duration-200 xl:px-4 ${
+                  className={`relative inline-flex min-h-11 whitespace-nowrap items-center rounded-full px-3 text-[0.9375rem] font-medium transition-colors duration-200 min-[1400px]:px-4 ${
                     solid
                       ? active ? "text-gold-600" : "text-navy-800 hover:text-navy-950"
                       : active ? "text-gold-300" : "text-cream-50 hover:text-gold-300"
@@ -168,7 +168,7 @@ export default function Header() {
               href={WHATSAPP_INQUIRY_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="btn btn-gold hidden min-h-11 px-5 text-[0.9375rem] lg:inline-flex"
+              className="btn btn-gold hidden min-h-11 px-5 text-[0.9375rem] xl:inline-flex"
             >
               Hire Tshewang
             </a>
@@ -176,7 +176,7 @@ export default function Header() {
               ref={menuButtonRef}
               type="button"
               onClick={() => setOpen(true)}
-              className={`inline-flex h-11 w-11 items-center justify-center rounded-full border border-current/25 transition-colors hover:bg-current/10 lg:hidden ${ink}`}
+              className={`inline-flex h-11 w-11 items-center justify-center rounded-full border border-current/25 transition-colors hover:bg-current/10 xl:hidden ${ink}`}
             aria-label="Open menu"
             aria-expanded={open}
             aria-controls="mobile-menu"
@@ -199,7 +199,7 @@ export default function Header() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.25 }}
-            className="fixed inset-0 z-[70] flex flex-col overflow-y-auto overscroll-contain bg-cream-50 text-navy-950 lg:hidden"
+            className="fixed inset-0 z-[70] flex flex-col overflow-y-auto overscroll-contain bg-cream-50 text-navy-950 xl:hidden"
           >
             <div className="flex items-center justify-between px-4 py-3 sm:px-6">
               <span className="flex items-center gap-3">

@@ -3,16 +3,16 @@ import type { Metadata } from "next";
 import FullGallery from "@/components/FullGallery";
 import PageBanner from "@/components/PageBanner";
 import { BRAND_NAME } from "@/lib/constants";
+import { pageMetadata } from "@/lib/seo";
 import { GALLERY_PHOTOS, galleryPhoto, isGalleryCategory } from "@/lib/gallery-data";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
+  path: "/gallery",
   title: `Photo Gallery | ${BRAND_NAME}`,
-  description: `Browse the full photo gallery of ${BRAND_NAME} — dzongs, temples, festivals, wildlife, rivers and villages across Bhutan, with guided journeys led by Tshewang.`,
-  openGraph: {
-    title: `Photo Gallery | ${BRAND_NAME}`,
-    images: ["/images/tigers-nest-monastery-cliff.jpg"],
-  },
-};
+  description: `Browse the full photo gallery of ${BRAND_NAME}: dzongs, temples, festivals, wildlife, rivers and villages across Bhutan, with guided journeys led by Tshewang.`,
+  image: "/share/gallery.jpg",
+  imageAlt: "Looking up from a Bhutanese dzong courtyard",
+});
 
 export default async function GalleryPage({
   searchParams,

@@ -14,11 +14,21 @@ export type FestivalEvent = {
   startDate: string;
   /** ISO date, inclusive. Equal to startDate for single-day events. */
   endDate: string;
+  /** What visitors read. Unconfirmed dates say so. */
   dateLabel: string;
+  /**
+   * "confirmed": matches an official published list (see source).
+   * "tbc": no official list was found for this date, so it is shown as an estimate.
+   */
+  status: "confirmed" | "tbc";
+  source?: { label: string; url: string };
   category: FestivalCategory;
   type: "festival" | "holiday";
   description: string;
 };
+
+/** Date the dates in this file were last checked against official sources. */
+export const DATES_CHECKED = "24 December 2026";
 
 export const FESTIVAL_CATEGORIES: FestivalCategory[] = [
   "Paro",
@@ -36,7 +46,8 @@ export const FESTIVAL_EVENTS: FestivalEvent[] = [
     title: "First Sermon of Lord Buddha",
     startDate: "2026-07-18",
     endDate: "2026-07-18",
-    dateLabel: "18 July 2026",
+    dateLabel: "Date to be confirmed (expected around 18 July 2026)",
+    status: "tbc",
     category: "Public Holiday",
     type: "holiday",
     description:
@@ -47,7 +58,8 @@ export const FESTIVAL_EVENTS: FestivalEvent[] = [
     title: "Blessed Rainy Day",
     startDate: "2026-09-22",
     endDate: "2026-09-22",
-    dateLabel: "22 September 2026",
+    dateLabel: "Date to be confirmed (expected around 22 September 2026)",
+    status: "tbc",
     category: "Public Holiday",
     type: "holiday",
     description:
@@ -56,9 +68,11 @@ export const FESTIVAL_EVENTS: FestivalEvent[] = [
   {
     id: "thimphu-tshechu-2026",
     title: "Thimphu Tshechu",
-    startDate: "2026-09-27",
-    endDate: "2026-09-29",
-    dateLabel: "27–29 September 2026",
+    startDate: "2026-09-21",
+    endDate: "2026-09-23",
+    dateLabel: "21–23 September 2026",
+    status: "confirmed",
+    source: { label: "Tentative festival dates 2026, Tourism Council of Bhutan", url: "https://a.storyblok.com/f/171618/x/421b8ac6a3/tentative_festival_dates_2026.pdf" },
     category: "Thimphu",
     type: "festival",
     description:
@@ -69,7 +83,8 @@ export const FESTIVAL_EVENTS: FestivalEvent[] = [
     title: "Dassain (Dasain)",
     startDate: "2026-10-21",
     endDate: "2026-10-21",
-    dateLabel: "21 October 2026",
+    dateLabel: "Date to be confirmed (expected around 21 October 2026)",
+    status: "tbc",
     category: "Public Holiday",
     type: "holiday",
     description:
@@ -80,7 +95,8 @@ export const FESTIVAL_EVENTS: FestivalEvent[] = [
     title: "Coronation Day",
     startDate: "2026-11-01",
     endDate: "2026-11-01",
-    dateLabel: "1 November 2026",
+    dateLabel: "Date to be confirmed (expected around 1 November 2026)",
+    status: "tbc",
     category: "Public Holiday",
     type: "holiday",
     description:
@@ -89,9 +105,11 @@ export const FESTIVAL_EVENTS: FestivalEvent[] = [
   {
     id: "jambay-lhakhang-drup-2026",
     title: "Jambay Lhakhang Drup",
-    startDate: "2026-11-08",
-    endDate: "2026-11-12",
-    dateLabel: "8–12 November 2026",
+    startDate: "2026-10-26",
+    endDate: "2026-10-29",
+    dateLabel: "26–29 October 2026",
+    status: "confirmed",
+    source: { label: "Tentative festival dates 2026, Tourism Council of Bhutan", url: "https://a.storyblok.com/f/171618/x/421b8ac6a3/tentative_festival_dates_2026.pdf" },
     category: "Bumthang",
     type: "festival",
     description:
@@ -103,6 +121,8 @@ export const FESTIVAL_EVENTS: FestivalEvent[] = [
     startDate: "2026-11-11",
     endDate: "2026-11-11",
     dateLabel: "11 November 2026",
+    status: "confirmed",
+    source: { label: "Tentative festival dates 2026, Tourism Council of Bhutan", url: "https://a.storyblok.com/f/171618/x/421b8ac6a3/tentative_festival_dates_2026.pdf" },
     category: "Phobjikha",
     type: "festival",
     description:
@@ -114,6 +134,8 @@ export const FESTIVAL_EVENTS: FestivalEvent[] = [
     startDate: "2026-12-17",
     endDate: "2026-12-17",
     dateLabel: "17 December 2026",
+    status: "confirmed",
+    source: { label: "Bhutan Tourism: National Day on 17 December", url: "https://bhutan.travel/journal/news/bhutan-celebrates-its-115th-national-day-on-december-17-2022" },
     category: "Public Holiday",
     type: "holiday",
     description:
@@ -124,7 +146,8 @@ export const FESTIVAL_EVENTS: FestivalEvent[] = [
     title: "Punakha Drubchen & Tshechu",
     startDate: "2027-02-16",
     endDate: "2027-02-18",
-    dateLabel: "16–18 February 2027",
+    dateLabel: "Date to be confirmed (expected around 16–18 February 2027)",
+    status: "tbc",
     category: "Punakha",
     type: "festival",
     description:
@@ -135,7 +158,8 @@ export const FESTIVAL_EVENTS: FestivalEvent[] = [
     title: "Paro Tshechu",
     startDate: "2027-03-18",
     endDate: "2027-03-22",
-    dateLabel: "18–22 March 2027",
+    dateLabel: "Date to be confirmed (expected around 18–22 March 2027)",
+    status: "tbc",
     category: "Paro",
     type: "festival",
     description:
@@ -146,7 +170,8 @@ export const FESTIVAL_EVENTS: FestivalEvent[] = [
     title: "Nimalung & Kurjey Tshechu",
     startDate: "2027-06-12",
     endDate: "2027-06-14",
-    dateLabel: "12–14 June 2027",
+    dateLabel: "Date to be confirmed (expected around 12–14 June 2027)",
+    status: "tbc",
     category: "Bumthang",
     type: "festival",
     description:

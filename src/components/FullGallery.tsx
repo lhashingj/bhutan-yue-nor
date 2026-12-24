@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import { useSearchParams } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
@@ -16,6 +16,11 @@ import {
 
 type Filter = GalleryCategorySlug | "all";
 
+/** Photos shown first; "Load more" adds this many each time. */
+const PAGE_SIZE = 24;
+/** Tiles that load straight away, with the page. */
+const FIRST_SCREEN = 6;
+
 const SPAN = {
   tall: "row-span-2",
   wide: "col-span-2",
@@ -27,6 +32,19 @@ export default function FullGallery({ initialCategory }: { initialCategory: Filt
   const param = searchParams?.get("category");
   const category: Filter = searchParams ? (isGalleryCategory(param) ? param : "all") : initialCategory;
   const { index, setIndex, open, close } = useLightbox();
+
+  // The banner photo and the first screenful load first; the other tiles start once the page has
+  // finished loading (and then still load lazily as they near the screen).
+  const [settled, setSettled] = useState(false);
+  useEffect(() => {
+    if (document.readyState === "complete") {
+      const t = setTimeout(() => setSettled(true), 0);
+      return () => clearTimeout(t);
+    }
+    const done = () => setSettled(true);
+    window.addEventListener("load", done, { once: true });
+    return () => window.removeEventListener("load", done);
+  }, []);
   const filterBarRef = useRef<HTMLDivElement>(null);
 
   // Keep the chosen filter chip in view on narrow screens (e.g. arriving at ?category=rivers).
@@ -38,10 +56,16 @@ export default function FullGallery({ initialCategory }: { initialCategory: Filt
     bar.scrollTo({ left: Math.max(0, target) });
   }, [category]);
 
-  const photos = useMemo(
+  const allInCategory = useMemo(
     () => (category === "all" ? GALLERY_PHOTOS : GALLERY_PHOTOS.filter((p) => p.category === category)),
     [category]
   );
+
+  // How many photos are showing. It starts again from the first page whenever the filter changes.
+  const [loaded, setLoaded] = useState({ category, count: PAGE_SIZE });
+  const count = loaded.category === category ? loaded.count : PAGE_SIZE;
+  const photos = useMemo(() => allInCategory.slice(0, count), [allInCategory, count]);
+  const remaining = allInCategory.length - photos.length;
 
   const counts = useMemo(() => {
     const map: Record<string, number> = { all: GALLERY_PHOTOS.length };
@@ -107,8 +131,9 @@ export default function FullGallery({ initialCategory }: { initialCategory: Filt
       <div className="mx-auto max-w-7xl px-4 pt-10 sm:px-6 lg:px-8">
         <p className="mb-6 text-base text-navy-800/85" aria-live="polite">
           <span className="font-semibold text-navy-950">
-            {photos.length} photograph{photos.length === 1 ? "" : "s"}
+            {allInCategory.length} photograph{allInCategory.length === 1 ? "" : "s"}
           </span>
+          {remaining > 0 ? ` · showing ${photos.length}` : ""}
           {active ? ` · ${active.blurb}` : " · Every theme, from cliffside temples to rice terraces."}
         </p>
 
@@ -130,9 +155,10 @@ export default function FullGallery({ initialCategory }: { initialCategory: Filt
                 <button
                   type="button"
                   onClick={(e) => open(i, e.currentTarget)}
-                  aria-label={`Open photo ${i + 1} of ${photos.length}: ${photo.alt}`}
+                  aria-label={`Open photo ${i + 1} of ${allInCategory.length}: ${photo.alt}`}
                   className="on-dark group relative block h-full w-full overflow-hidden rounded-xl bg-deep text-left"
                 >
+                  {(i < FIRST_SCREEN || settled) && (
                   <Image
                     src={photo.image}
                     alt={photo.alt}
@@ -145,6 +171,7 @@ export default function FullGallery({ initialCategory }: { initialCategory: Filt
                     }
                     className="object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105"
                   />
+                  )}
                   <span className="absolute inset-0 bg-gradient-to-t from-navy-950/85 via-navy-950/10 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100" />
                   <span className="absolute inset-x-0 bottom-0 translate-y-2 line-clamp-3 p-3 text-base leading-snug text-cream-50 opacity-0 transition-[opacity,transform] duration-300 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100 sm:text-base">
                     {photo.caption}
@@ -157,6 +184,21 @@ export default function FullGallery({ initialCategory }: { initialCategory: Filt
             ))}
           </AnimatePresence>
         </motion.ul>
+
+        {remaining > 0 && (
+          <div className="mt-10 flex flex-col items-center gap-3">
+            <button
+              type="button"
+              onClick={() => setLoaded({ category, count: count + PAGE_SIZE })}
+              className="btn btn-primary"
+            >
+              Load more photos
+            </button>
+            <p className="text-base text-navy-800/85">
+              {remaining} more photograph{remaining === 1 ? "" : "s"} to see
+            </p>
+          </div>
+        )}
       </div>
 
       <Lightbox photos={photos} index={index} onClose={close} onIndexChange={setIndex} />

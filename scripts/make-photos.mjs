@@ -1,7 +1,7 @@
 // Builds the static WebP copies of every photo in src/assets/images.
 //   npm run photos
 // Output: public/photos/<id>-<width>.<hash>.webp and src/lib/photo-manifest.json.
-// Widths are 640, 1080 and 1920, never wider than the original; a photo
+// Widths are 640, 828, 1080 and 1920, never wider than the original; a photo
 // narrower than a step also gets one copy at its own width.
 import sharp from "sharp";
 import { createHash } from "node:crypto";
@@ -10,7 +10,7 @@ import { join } from "node:path";
 
 const SRC = "src/assets/images";
 const OUT = "public/photos";
-const STEPS = [640, 1080, 1920];
+const STEPS = [640, 828, 1080, 1920];
 const QUALITY = Number(process.env.WEBP_QUALITY ?? 72);
 
 sharp.cache(false);

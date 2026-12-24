@@ -6,6 +6,7 @@ import Footer from "@/components/Footer";
 import FloatingWhatsApp from "@/components/FloatingWhatsApp";
 import MotionProvider from "@/components/MotionProvider";
 import { BRAND_NAME, SITE_URL, TAGLINE } from "@/lib/constants";
+import { BUSINESS_JSON_LD, pageMetadata } from "@/lib/seo";
 import { THEME_COLOR, THEME_SCRIPT } from "@/lib/theme";
 
 const playfair = Playfair_Display({
@@ -27,26 +28,13 @@ export const metadata: Metadata = {
   title: `${BRAND_NAME} | ${TAGLINE}`,
   description: DESCRIPTION,
   applicationName: BRAND_NAME,
-  openGraph: {
-    type: "website",
-    siteName: BRAND_NAME,
+  ...pageMetadata({
+    path: "/",
     title: `${BRAND_NAME} | ${TAGLINE}`,
     description: DESCRIPTION,
-    images: [
-      {
-        url: "/images/tigers-nest-monastery-cliff.jpg",
-        width: 1200,
-        height: 900,
-        alt: "Tiger's Nest Monastery built into a sheer cliff in Bhutan",
-      },
-    ],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: `${BRAND_NAME} | ${TAGLINE}`,
-    description: DESCRIPTION,
-    images: ["/images/tigers-nest-monastery-cliff.jpg"],
-  },
+    image: "/share/home.jpg",
+    imageAlt: "Tiger's Nest Monastery built into a sheer cliff in Bhutan",
+  }),
 };
 
 export const viewport: Viewport = {
@@ -85,6 +73,7 @@ export default function RootLayout({
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
         <script dangerouslySetInnerHTML={{ __html: REVEAL_SCRIPT }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(BUSINESS_JSON_LD) }} />
       </head>
       <body className="flex min-h-full flex-col bg-cream-50 text-navy-950">
         <a

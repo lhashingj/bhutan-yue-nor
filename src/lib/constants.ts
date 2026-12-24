@@ -1,14 +1,8 @@
 export const BRAND_SHORT = "Yue Nor";
 export const BRAND_NAME = "Yue Nor Tours and Travel";
 export const TAGLINE = "Your Gateway to Happiness";
-/**
- * The site's public address, used for social-sharing links. On Vercel this
- * follows the project's production domain automatically; the fallback is the
- * intended new address once the project is renamed to "yue-nor".
- */
-export const SITE_URL = process.env.VERCEL_PROJECT_PRODUCTION_URL
-  ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
-  : "https://yue-nor.vercel.app";
+/** The site's one public address. Canonical links, the sitemap and share cards all use it. */
+export const SITE_URL = "https://www.yuenortoursandtravel.com";
 
 export const WHATSAPP_NUMBER = "97517607848";
 export const WHATSAPP_BASE_URL = `https://wa.me/${WHATSAPP_NUMBER}`;
@@ -25,8 +19,10 @@ export const CONTACT = {
 export const NAV_LINKS = [
   { label: "About Tshewang", short: "About", href: "/#about", section: "about" },
   { label: "Guiding Services", short: "Services", href: "/#services", section: "services" },
+  { label: "Sample Journeys", short: "Journeys", href: "/#journeys", section: "journeys" },
   { label: "Credentials", short: "Credentials", href: "/#credentials", section: "credentials" },
   { label: "Gallery", short: "Gallery", href: "/gallery", section: "gallery" },
+  { label: "Before You Travel", short: "Travel Info", href: "/#before-you-travel", section: "before-you-travel" },
   { label: "Festival Calendar", short: "Festivals", href: "/festival-calendar", section: "festival-calendar" },
   { label: "Contact", short: "Contact", href: "/#contact", section: "contact" },
 ];

@@ -2,8 +2,9 @@
 
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { CalendarDays, ChevronLeft, ChevronRight, MapPin, MessageCircle, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, MapPin, MessageCircle, X } from "lucide-react";
 import {
+  DATES_CHECKED,
   FESTIVAL_CATEGORIES,
   FESTIVAL_EVENTS,
   type FestivalCategory,
@@ -50,6 +51,10 @@ const PLACES = FESTIVAL_CATEGORIES.filter((c) => FESTIVAL_EVENTS.some((e) => e.c
 const FIRST_EVENT_ISO = [...FESTIVAL_EVENTS].sort((a, b) => a.startDate.localeCompare(b.startDate))[0]
   .startDate;
 
+/** Today's date in Bhutan (Asia/Thimphu), whatever time zone the visitor is in. */
+const BHUTAN_DATE = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Thimphu", year: "numeric", month: "2-digit", day: "2-digit" });
+const bhutanToday = () => BHUTAN_DATE.format(new Date());
+
 function toISODate(d: Date) {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 }
@@ -60,7 +65,7 @@ export default function FestivalCalendar() {
   // "Today" is only known in the browser; the server renders the first month with events.
   const todayISO = useSyncExternalStore(
     noopSubscribe,
-    () => toISODate(new Date()),
+    bhutanToday,
     () => null
   );
   const [offset, setOffset] = useState(0);
@@ -107,9 +112,12 @@ export default function FestivalCalendar() {
       .sort((a, b) => a.startDate.localeCompare(b.startDate));
   }, [cursor, events]);
 
-  const upcoming = useMemo(() => {
-    const from = todayISO ?? FIRST_EVENT_ISO;
-    return [...events].filter((e) => e.endDate >= from).sort((a, b) => a.startDate.localeCompare(b.startDate))[0];
+  // Festivals that have not finished yet (past ones are hidden), soonest first.
+  const upcomingList = useMemo(() => {
+    if (!todayISO) return [];
+    return events
+      .filter((e) => e.type === "festival" && e.endDate >= todayISO)
+      .sort((a, b) => a.startDate.localeCompare(b.startDate));
   }, [events, todayISO]);
 
   const goToMonth = (delta: number) => {
@@ -135,8 +143,74 @@ export default function FestivalCalendar() {
     requestAnimationFrame(() => t?.focus({ preventScroll: true }));
   };
 
+  // Wait for today's date in Bhutan before drawing, so it never flashes the wrong month.
+  if (todayISO === null) {
+    return (
+      <div className="mx-auto max-w-7xl px-4 pb-24 pt-10 sm:px-6 sm:pt-14 lg:px-8">
+        <div className="h-[34rem] animate-pulse rounded-[1.25rem] bg-cream-100" aria-hidden="true" />
+        <noscript>
+          <ul className="mt-6 space-y-2 text-base text-navy-800">
+            {FESTIVAL_EVENTS.map((e) => (
+              <li key={e.id}>
+                {e.title}: {e.dateLabel}
+              </li>
+            ))}
+          </ul>
+        </noscript>
+      </div>
+    );
+  }
+
   return (
     <div className="mx-auto max-w-7xl px-4 pb-24 pt-10 sm:px-6 sm:pt-14 lg:px-8">
+      <section aria-labelledby="upcoming-title" className="mb-10">
+        <h2 id="upcoming-title" className="font-display text-3xl font-bold text-navy-950 sm:text-4xl">
+          Upcoming festivals
+        </h2>
+        <p className="mt-2 text-base text-navy-800/85">
+          Past festivals are hidden. Dates checked against official sources on {DATES_CHECKED}.
+        </p>
+        {upcomingList.length > 0 ? (
+          <ul className="mt-6 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+            {upcomingList.map((event) => (
+              <li
+                key={event.id}
+                className="flex flex-col rounded-[1.25rem] border border-navy-950/10 bg-white p-5 shadow-sm dark:bg-cream-100"
+              >
+                <span
+                  className={`inline-flex w-fit rounded-full px-3 py-1 text-xs font-semibold uppercase tracking-wide ${CATEGORY_BADGE[event.category]}`}
+                >
+                  {event.category}
+                </span>
+                <h3 className="mt-3 font-display text-xl font-semibold text-navy-950">{event.title}</h3>
+                <p className="mt-2 flex-1 text-base text-navy-800/85">{event.dateLabel}</p>
+                <div className="mt-4 flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    onClick={(e) => openEvents([event], e.currentTarget)}
+                    className="btn btn-primary min-h-11 px-5"
+                  >
+                    Details
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => jumpTo(event.startDate)}
+                    className="btn min-h-11 border border-navy-950/25 px-5 text-navy-950 hover:bg-navy-950/5"
+                  >
+                    Show in calendar
+                  </button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="mt-6 rounded-[1.25rem] border border-navy-950/10 bg-cream-100 p-5 text-base text-navy-800">
+            No upcoming festivals are listed{place === "All" ? "" : ` for ${place}`} right now. Dates are published each year, so message
+            Tshewang and he will tell you what is coming.
+          </p>
+        )}
+      </section>
+
       {/* Filter by place */}
       <div role="group" aria-label="Filter events by place" className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:px-0">
         {(["All", ...PLACES] as const).map((p) => {
@@ -159,20 +233,6 @@ export default function FestivalCalendar() {
           );
         })}
       </div>
-
-      {upcoming && (
-        <button
-          type="button"
-          onClick={() => jumpTo(upcoming.startDate)}
-          className="mt-5 flex min-h-11 items-start gap-2 py-2 text-left text-base font-medium text-navy-800 underline-offset-4 hover:underline sm:items-center"
-        >
-          <CalendarDays size={16} className="mt-0.5 shrink-0 text-gold-600 sm:mt-0" />
-          <span>
-            Next{place === "All" ? "" : ` in ${place}`}: <strong className="font-semibold">{upcoming.title}</strong>,{" "}
-            {upcoming.dateLabel}
-          </span>
-        </button>
-      )}
 
       <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-[1fr_320px]">
         <div className="overflow-hidden rounded-[1.25rem] border border-navy-900/10 bg-white dark:bg-cream-100 shadow-sm">
@@ -255,16 +315,17 @@ export default function FestivalCalendar() {
                                 key={event.id}
                                 type="button"
                                 onClick={(e) => openEvents([event], e.currentTarget)}
-                                className={`truncate rounded-md px-1.5 py-1 text-left text-xs font-semibold leading-tight transition-opacity duration-200 hover:opacity-80 ${CATEGORY_BADGE[event.category]}`}
+                                className={`min-h-6 truncate rounded-md px-1.5 py-1 text-left text-xs font-semibold leading-tight transition-opacity duration-200 hover:opacity-80 ${CATEGORY_BADGE[event.category]}`}
                               >
                                 {event.title}
+                                {event.status === "tbc" ? " (TBC)" : ""}
                               </button>
                             ))}
                             {dayEvents.length > 2 && (
                               <button
                                 type="button"
                                 onClick={(e) => openEvents(dayEvents, e.currentTarget)}
-                                className="px-1.5 pointer-coarse:min-h-11 text-left text-xs font-medium text-navy-800/85 hover:underline"
+                                className="min-h-6 px-1.5 pointer-coarse:min-h-11 text-left text-xs font-medium text-navy-800/85 hover:underline"
                               >
                                 +{dayEvents.length - 2} more
                               </button>
@@ -331,8 +392,9 @@ export default function FestivalCalendar() {
         <p className="mx-auto flex max-w-3xl items-start justify-center gap-2 text-base font-medium text-navy-800/85 sm:items-center">
           <MapPin size={16} className="mt-0.5 shrink-0 text-gold-600 sm:mt-0" />
           Tshechu dates follow Bhutan&apos;s lunar calendar and are confirmed annually by the
-          Department of Tourism. Dates above are best estimates — message Tshewang to confirm
-          before booking.
+          Department of Tourism. Dates marked &ldquo;date to be confirmed&rdquo; are estimates: no
+          official list for them was available when this page was last checked ({DATES_CHECKED}).
+          Message Tshewang to confirm before booking.
         </p>
         <a
           href={`${WHATSAPP_BASE_URL}?text=${encodeURIComponent(
@@ -430,6 +492,19 @@ function EventDialogPanel({ events, onClose }: { events: FestivalEvent[]; onClos
                 <h3 className="mt-3 font-display text-xl font-semibold text-navy-950">{event.title}</h3>
               )}
               <p className="mt-2 text-base font-semibold text-navy-800/85">{event.dateLabel}</p>
+              {event.status === "confirmed" && event.source && (
+                <p className="mt-1 text-base text-navy-800/85">
+                  Source:{" "}
+                  <a href={event.source.url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">
+                    {event.source.label}
+                  </a>
+                </p>
+              )}
+              {event.status === "tbc" && (
+                <p className="mt-1 text-base text-navy-800/85">
+                  This date is an estimate. We could not confirm it against an official list on {DATES_CHECKED}.
+                </p>
+              )}
               <p className="mt-2 text-base leading-relaxed text-navy-800/85">{event.description}</p>
               {event.type === "festival" && (
                 <a
